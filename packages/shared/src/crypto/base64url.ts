@@ -1,3 +1,5 @@
+import { Bytes } from "./bytes";
+
 export function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -8,7 +10,7 @@ export function bytesToBase64Url(bytes: Uint8Array): string {
     .replace(/=+$/, "");
 }
 
-export function base64UrlToBytes(text: string): Uint8Array {
+export function base64UrlToBytes(text: string): Bytes {
   if (!/^[A-Za-z0-9_-]*$/.test(text)) throw new Error("Not valid base64url");
 
   const base64 = text
