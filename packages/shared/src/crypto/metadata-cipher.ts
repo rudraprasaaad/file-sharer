@@ -1,4 +1,4 @@
-import { parse, z } from "zod";
+import { z } from "zod";
 import { base64UrlToBytes, bytesToBase64Url } from "./base64url";
 import { DecryptionError, seal, open } from "./aead";
 import { buildMetadataAad } from "./chunk-aad";

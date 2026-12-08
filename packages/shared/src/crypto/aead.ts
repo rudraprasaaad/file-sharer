@@ -1,4 +1,3 @@
-import { catchall } from "zod/mini";
 import { AUTH_TAG_BYTES, IV_BYTES } from "../constants/crypto-format";
 import { Bytes } from "./bytes";
 
