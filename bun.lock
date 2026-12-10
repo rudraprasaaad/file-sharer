@@ -35,9 +35,11 @@
       "name": "@file-sharer/web",
       "version": "0.0.0",
       "dependencies": {
+        "@file-sharer/shared": "workspace:*",
         "next": "^16.4.6",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "zod": "^4.6.7",
       },
       "devDependencies": {
         "@tailwindcss/postcss": "^4.3.5",
@@ -68,6 +70,9 @@
     "packages/shared": {
       "name": "@file-sharer/shared",
       "version": "0.0.0",
+      "dependencies": {
+        "zod": "^4.6.7",
+      },
     },
   },
   "packages": {
