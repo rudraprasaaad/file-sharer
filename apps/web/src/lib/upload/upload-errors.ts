@@ -1,0 +1,29 @@
+export class UploadHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`Chunk upload failed with HTTP ${status}`);
+    this.name = "UploadHttpError";
+  }
+}
+
+export class UploadNetworkError extends Error {
+  constructor() {
+    super("Network error while uploading a chunk");
+    this.name = "UploadNetworkError";
+  }
+}
+
+export function abortError(): DOMException {
+  return new DOMException("Upload aborted", "AbortError");
+}
+
+export function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
+export function isRetryableUploadError(error: unknown): boolean {
+  if (error instanceof UploadNetworkError) return true;
+  if (error instanceof UploadHttpError)
+    return error.status >= 500 || error.status === 408 || error.status === 429;
+
+  return false;
+}
