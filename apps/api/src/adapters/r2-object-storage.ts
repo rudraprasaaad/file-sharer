@@ -11,6 +11,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { DownloadUrlSigner } from "../interfaces/download-url-signer";
 import { ObjectDeleter } from "../interfaces/object-deleter";
 import { ObjectDeletionError } from "../domain/errors";
+import { CHUNK_CONTENT_TYPE } from "@file-sharer/shared";
 
 export interface R2Config {
   readonly accountId: string;
@@ -19,7 +20,6 @@ export interface R2Config {
   readonly bucketName: string;
 }
 
-const CHUNK_CONTENT_TYPE = "application/octet-stream";
 const MAX_KEYS_PER_DELETE_REQUEST = 1000;
 
 export class R2ObjectStorage
