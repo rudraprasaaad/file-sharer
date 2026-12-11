@@ -1,5 +1,5 @@
 import { KEY_BYTES } from "../constants/crypto-format";
-import { base64UrlToBytes } from "./base64url";
+import { base64UrlToBytes, bytesToBase64Url } from "./base64url";
 import { Bytes } from "./bytes";
 
 export class InvalidKeyError extends Error {
@@ -43,4 +43,9 @@ export async function importKeyFromFragment(
     false,
     ["decrypt"],
   );
+}
+
+export async function exportKeyToFragment(key: CryptoKey): Promise<string> {
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+  return bytesToBase64Url(raw);
 }
