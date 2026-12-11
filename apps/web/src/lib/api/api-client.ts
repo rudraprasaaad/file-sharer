@@ -1,7 +1,7 @@
 import {
   completeTransferResponseSchema,
   CreateTransferInput,
-  createTransferSchema,
+  createTransferResponseSchema,
 } from "@file-sharer/shared";
 import z from "zod";
 
@@ -83,7 +83,7 @@ export function createTransfer(
       body: JSON.stringify(input),
       signal,
     },
-    createTransferSchema,
+    createTransferResponseSchema,
   );
 }
 
