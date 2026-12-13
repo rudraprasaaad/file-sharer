@@ -1,11 +1,10 @@
+import { publicEnv } from "@/config/public-env";
 import {
   completeTransferResponseSchema,
   CreateTransferInput,
   createTransferResponseSchema,
 } from "@file-sharer/shared";
 import z from "zod";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export class ApiError extends Error {
   constructor(
@@ -30,7 +29,7 @@ async function request<S extends z.ZodType>(
 ): Promise<z.infer<S>> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, init);
+    response = await fetch(`${publicEnv.apiOrigin}${path}`, init);
   } catch (cause) {
     if (init.signal?.aborted) throw cause;
     throw new ApiError(0, "network", "Could not reach the server", cause);
