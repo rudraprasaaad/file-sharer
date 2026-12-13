@@ -27,16 +27,18 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
-  <button
-    type={type}
-    className={cn(
-      "inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-xl font-semibold",
-      "ease-out-strong transition-[transform,background-color] duration-150 active:scale-[0.97]",
-      "disabled:pointer-events-none disabled:opacity-50",
-      variants[variant],
-      sizes[size],
-      className,
-    )}
-    {...props}
-  />;
+  return (
+    <button
+      type={type}
+      className={cn(
+        "inline-flex shrink-0 select-none items-center justify-center gap-2 rounded-xl font-semibold",
+        "ease-out-strong transition-[transform,background-color] duration-150 active:scale-[0.97]",
+        "disabled:pointer-events-none disabled:opacity-50",
+        variants[variant],
+        sizes[size],
+        className,
+      )}
+      {...props}
+    />
+  );
 }
