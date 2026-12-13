@@ -1,3 +1,66 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+
+  --color-canvas: #f6f7f9;
+  --color-stage: #eceef2;
+  --color-surface: #ffffff;
+  --color-placeholder: #e3e6ec;
+  --color-ink: #0f1115;
+  --color-muted: #5b6170;
+  --color-accent: #3355ff;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: rgb(51 85 255 / 0.14);
+  --color-line: rgb(15 23 42 / 0.08);
+  --color-line-strong: rgb(15 23 42 / 0.22);
+
+  --shadow-card:
+    0 1px 2px rgb(15 23 42 / 0.04), 0 24px 48px -24px rgb(15 23 42 / 0.18);
+  --tracking-display: -0.045em;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-swap: swap 240ms var(--ease-out-strong);
+  --animate-check: check 320ms var(--ease-out-strong);
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(6px);
+    }
+  }
+  @keyframes check {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+      transform: rotate(-45deg) scale(0.6);
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
