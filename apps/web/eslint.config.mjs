@@ -22,6 +22,7 @@ export default defineConfig([
       "@typescript-eslint/no-misused-promises": "error",
 
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      "react/forbid-dom-props": ["error", { forbid: ["style"] }],
 
       "no-restricted-globals": [
         "error",

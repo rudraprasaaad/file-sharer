@@ -2,11 +2,16 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { connection } from "next/server";
 import { Metadata } from "next";
+import { siteConfig } from "@/config/site";
+import { fontMono, fontSans } from "./fonts";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
-  title: { default: "FileSharer", template: "%s · FileSharer" },
-  description:
-    "Share files with end-to-end encryption. No account, links that expire.",
+  title: {
+    default: siteConfig.name,
+    template: `%s · ${siteConfig.name}`,
+  },
+  description: siteConfig.description,
 };
 
 export default async function RootLayout({
@@ -17,7 +22,7 @@ export default async function RootLayout({
   await connection();
 
   return (
-    <html lang="en">
+    <html lang="en" className={cn(fontSans.variable, fontMono.variable)}>
       <body>{children}</body>
     </html>
   );
