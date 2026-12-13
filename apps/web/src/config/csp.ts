@@ -4,7 +4,7 @@ interface CspOptions {
   readonly connectOrigins: readonly string[];
 }
 
-export function buildCSp({ nonce, isDev, connectOrigins }: CspOptions): string {
+export function buildCsp({ nonce, isDev, connectOrigins }: CspOptions): string {
   const directives: Record<string, readonly string[]> = {
     "default-src": ["'src'"],
     "script-src": [
