@@ -1,6 +1,7 @@
 import { LogoMark } from "@/components/brand/logo-mark";
 import { cn } from "@/lib/cn";
 import s from "./hero-stage.module.css";
+import { DocLines, DocThumb } from "./illustration-parts";
 
 const SLICES = [
   ["9f", "e7"],
@@ -28,45 +29,6 @@ const STORAGE_ROWS = [
   "15 de 3a 71 f6 c9 86 2e",
   "e7 9f 5b a3 44 0c b8 d1",
 ] as const;
-
-const DOC_LINE_WIDTHS = [
-  "w-[92%]",
-  "w-[78%]",
-  "w-[85%]",
-  "w-[60%]",
-  "w-[88%]",
-  "w-[70%]",
-  "w-[80%]",
-] as const;
-
-function DocLines({
-  count,
-  className = "h-0.75",
-}: {
-  count: number;
-  className?: string;
-}) {
-  return DOC_LINE_WIDTHS.slice(0, count).map((width) => (
-    <span
-      key={width}
-      className={cn("bg-placeholder block rounded-sm", width, className)}
-    />
-  ));
-}
-
-function DocThumb({ className }: { className?: string }) {
-  return (
-    <span
-      className={cn(
-        "bg-surface ring-line-strong gap-0.75 flex flex-col rounded-md ring-1",
-        className,
-      )}
-    >
-      <span className="bg-accent block h-1 w-3/5 rounded-sm" />
-      <DocLines count={5} />
-    </span>
-  );
-}
 
 function PlainSlice() {
   return (
