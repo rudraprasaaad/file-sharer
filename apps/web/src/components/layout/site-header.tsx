@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "./container";
 import { LogoMark } from "../brand/logo-mark";
 import { siteConfig } from "@/config/site";
+import { Wordmark } from "../brand/workmark";
 
 export function SiteHeader() {
   return (
@@ -9,10 +10,11 @@ export function SiteHeader() {
       <Container className="flex items-center justify-between py-4">
         <Link
           href="/"
+          aria-label={`${siteConfig.name} home`}
           className="flex min-h-11 items-center gap-2.5 text-base font-semibold tracking-tight"
         >
           <LogoMark />
-          {siteConfig.name}
+          <Wordmark />
         </Link>
 
         <nav aria-label="Primary">

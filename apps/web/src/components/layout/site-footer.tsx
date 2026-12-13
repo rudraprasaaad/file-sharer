@@ -3,6 +3,7 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/cn";
 import { siteConfig } from "@/config/site";
+import { Wordmark } from "../brand/workmark";
 
 const KEY_SEGMENTS = [
   { text: "nE4vR9pLq2xT8sWm", className: "" },
@@ -17,13 +18,13 @@ const KEY_SEGMENTS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-22">
+    <footer className="mt-12">
       <Container className="flex flex-col">
-        <div className="flex flex-wrap justify-between gap-10 px-2 pb-10 pt-14">
+        <div className="flex flex-wrap justify-between gap-10 px-2 pb-8 pt-10">
           <div className="max-w-90 flex flex-[1_1_280px] flex-col gap-3.5">
             <span className="flex items-center gap-2.5 text-base font-semibold tracking-tight">
               <LogoMark className="size-6" />
-              {siteConfig.name}
+              <Wordmark />
             </span>
             <p className="text-muted text-sm leading-relaxed">
               {siteConfig.tagline}
@@ -72,14 +73,22 @@ export function SiteFooter() {
           © {new Date().getFullYear()} {siteConfig.name}
         </p>
 
-        <div
+        <svg
           aria-hidden
-          className="max-h-43 mt-2 flex h-[12vw] justify-center overflow-hidden"
+          viewBox="0 0 1000 133"
+          className="text-placeholder mt-2 block w-full select-none"
         >
-          <span className="text-placeholder select-none whitespace-nowrap text-[17vw] font-bold leading-[0.9] tracking-[-0.07em]">
+          <text
+            x="0"
+            y="155"
+            textLength="1000"
+            lengthAdjust="spacing"
+            className="fill-current font-sans font-bold"
+            fontSize="190"
+          >
             {siteConfig.name.toLowerCase()}#
-          </span>
-        </div>
+          </text>
+        </svg>
       </Container>
     </footer>
   );

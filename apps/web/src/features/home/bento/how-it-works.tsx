@@ -8,7 +8,7 @@ import { SealedVisual } from "./sealed-visual";
 export function HowItWorks() {
   return (
     <section id="how-it-works" aria-labelledby="how-it-works-title">
-      <Container className="pb-18 flex flex-col gap-7">
+      <Container className="pb-14 flex flex-col gap-7">
         <h2
           id="how-it-works-title"
           className="text-[32px] font-bold tracking-[-0.035em]"
