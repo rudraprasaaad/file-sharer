@@ -14,8 +14,9 @@ export function SendCard() {
 
   return (
     <section
+      id="send"
       aria-label="Send files"
-      className="min-h-75 bg-surface shadow-card ring-line flex flex-1 flex-col rounded-[20px] p-2 ring-1"
+      className="bg-surface shadow-card ring-line flex min-h-[300px] flex-1 scroll-mt-6 flex-col rounded-[20px] p-2 ring-1"
     >
       <div key={state.status} className="animate-swap flex flex-1 flex-col">
         {state.status === "idle" && <DropZone onFiles={addFiles} />}
