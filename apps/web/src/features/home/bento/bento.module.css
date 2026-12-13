@@ -1,0 +1,227 @@
+.loop {
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: var(--ease-out-strong);
+}
+.linear {
+  animation-timing-function: linear;
+}
+
+.docScan {
+  animation-name: doc-scan;
+  animation-duration: 2.6s;
+}
+@keyframes doc-scan {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(124px);
+  }
+}
+
+.cell:nth-child(8n + 2) {
+  --c: 1;
+}
+.cell:nth-child(8n + 3) {
+  --c: 2;
+}
+.cell:nth-child(8n + 4) {
+  --c: 3;
+}
+.cell:nth-child(8n + 5) {
+  --c: 4;
+}
+.cell:nth-child(8n + 6) {
+  --c: 5;
+}
+.cell:nth-child(8n + 7) {
+  --c: 6;
+}
+.cell:nth-child(8n + 8) {
+  --c: 7;
+}
+.cell:nth-child(n + 9) {
+  --r: 1;
+}
+.cell:nth-child(n + 17) {
+  --r: 2;
+}
+.cell:nth-child(n + 25) {
+  --r: 3;
+}
+
+.seal {
+  animation-name: seal;
+  animation-duration: 3.6s;
+  animation-delay: calc((var(--r, 0) * 8 + var(--c, 0)) * 0.11s - 3.6s);
+}
+@keyframes seal {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  45%,
+  85% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.travel {
+  animation-name: travel;
+  animation-duration: 1.8s;
+}
+@keyframes travel {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+.ring {
+  animation-name: ring;
+  animation-duration: 6s;
+}
+.fade {
+  animation-name: fade-away;
+  animation-duration: 6s;
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 276.5;
+  }
+}
+@keyframes fade-away {
+  0%,
+  80% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(0.92);
+  }
+}
+
+.strike1 {
+  animation-name: strike-1;
+  animation-duration: 5s;
+}
+.strike2 {
+  animation-name: strike-2;
+  animation-duration: 5s;
+}
+.strike3 {
+  animation-name: strike-3;
+  animation-duration: 5s;
+}
+.strike4 {
+  animation-name: strike-4;
+  animation-duration: 5s;
+}
+.pop {
+  animation-name: pop;
+  animation-duration: 5s;
+}
+
+@keyframes strike-1 {
+  0%,
+  8% {
+    transform: scaleX(0);
+  }
+  22%,
+  86% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes strike-2 {
+  0%,
+  15% {
+    transform: scaleX(0);
+  }
+  29%,
+  86% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes strike-3 {
+  0%,
+  22% {
+    transform: scaleX(0);
+  }
+  36%,
+  86% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes strike-4 {
+  0%,
+  29% {
+    transform: scaleX(0);
+  }
+  43%,
+  86% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes pop {
+  0%,
+  50% {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+  60%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loop {
+    animation: none;
+  }
+  .fx {
+    display: none;
+  }
+  .seal {
+    opacity: 0;
+  }
+  .cell:nth-child(3n + 1) .seal {
+    opacity: 1;
+  }
+}
