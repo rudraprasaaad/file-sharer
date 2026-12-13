@@ -42,11 +42,14 @@ export function DropZone({ onFiles }: DropZoneProps) {
         }}
       />
       <span aria-hidden className="flex gap-1">
-        <span className="-rotate-8 rouned-md bg-placeholder h-9 w-7 translate-y-1" />
-        <span className="bg-accent flex h-9 w-7 items-center justify-center rounded-md">
+        <span className="-rotate-8 bg-placeholder h-9 w-7 translate-y-1 rounded-md" />
+        <span className="bg-accent z-10 flex h-9 w-7 items-center justify-center rounded-md">
           <svg
             viewBox="0 0 24 24"
-            className="stroke-accent0-ink size-3.5 fill-none"
+            className="stroke-accent-ink size-3.5 fill-none"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
             <path d="M12 18V6M7 11l5-5 5 5" />
           </svg>
@@ -55,7 +58,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
       </span>
       <span className="text-base font-medium">
         Drop files, or{" "}
-        <span className="underline underline-offset-0">browse</span>
+        <span className="underline underline-offset-2">browse</span>
       </span>
       <span className="text-muted text-[13px]">
         Up to [MAX SIZE] · encrypted before upload
