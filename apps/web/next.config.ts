@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwinddcss/turbopack"],
+      },
+    },
+  },
 };
 
 export default nextConfig;
