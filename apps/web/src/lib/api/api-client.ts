@@ -3,8 +3,13 @@ import {
   completeTransferResponseSchema,
   CreateTransferInput,
   createTransferResponseSchema,
+  downloadUrlsResponseSchema,
+  openTransferResponseSchema,
+  publicInfoResponseSchema,
 } from "@file-sharer/shared";
 import z from "zod";
+
+const transferPath = (id: string) => `/transfers/${encodeURIComponent(id)}`;
 
 export class ApiError extends Error {
   constructor(
@@ -68,6 +73,34 @@ async function request<S extends z.ZodType>(
   return parsed.data;
 }
 
+export function getTransferInfo(transferId: string, signal?: AbortSignal) {
+  return request(
+    transferPath(transferId),
+    {
+      method: "GET",
+      signal,
+    },
+    publicInfoResponseSchema,
+  );
+}
+
+export function openTransfer(
+  transferId: string,
+  password: string | undefined,
+  signal?: AbortSignal,
+) {
+  return request(
+    `${transferPath(transferId)}/access`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+      signal,
+    },
+    openTransferResponseSchema,
+  );
+}
+
 export function createTransfer(
   input: CreateTransferInput,
   signal?: AbortSignal,
@@ -94,5 +127,27 @@ export function completeTransfer(transferId: string, signal?: AbortSignal) {
       signal,
     },
     completeTransferResponseSchema,
+  );
+}
+
+export function getDownloadUrls(
+  transferId: string,
+  fileId: string,
+  password: string | undefined,
+  signal?: AbortSignal,
+) {
+  return request(
+    `${transferPath(transferId)}/files/${encodeURIComponent(fileId)}/download-urls`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        password,
+      }),
+      signal,
+    },
+    downloadUrlsResponseSchema,
   );
 }
