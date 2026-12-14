@@ -43,6 +43,16 @@ export interface CreateTransferResult {
   }[];
 }
 
+export interface OpenTransferResult {
+  readonly expiresAt: Date;
+  readonly files: readonly {
+    readonly fileId: string;
+    readonly encryptedMetadata: string;
+    readonly sizeBytes: number;
+    readonly chunkCount: number;
+  }[];
+}
+
 export interface CompleteTransferResult {
   readonly transferId: string;
   readonly expiresAt: Date;
@@ -213,7 +223,10 @@ export class TransferService {
     };
   }
 
-  async openTransfer(transferId: string, password: string | undefined) {
+  async openTransfer(
+    transferId: string,
+    password: string | undefined,
+  ): Promise<OpenTransferResult> {
     const transfer = await this.loadDownloadable(transferId);
     await this.assertPasswordAccepted(transfer, password);
 
@@ -221,6 +234,16 @@ export class TransferService {
       transferId,
       fileCount: transfer.files.length,
     });
+
+    return {
+      expiresAt: transfer.expiresAt,
+      files: transfer.files.map((file) => ({
+        fileId: file.id,
+        encryptedMetadata: file.encryptedMetadata,
+        sizeBytes: file.sizeBytes,
+        chunkCount: file.chunkCount,
+      })),
+    };
   }
 
   async getDownloadUrls(
