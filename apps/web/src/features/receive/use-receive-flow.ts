@@ -1,0 +1,330 @@
+import {
+  getDownloadUrls,
+  getTransferInfo,
+  openTransfer,
+} from "@/lib/api/api-client";
+import {
+  ChunkDownloadError,
+  FileMismatchError,
+  TamperedChunkError,
+} from "@/lib/download/download-errors";
+import { downloadFile } from "@/lib/download/download-file";
+import { openSaveTarget, SaveCancelledError } from "@/lib/download/save-target";
+import { isAbortError } from "@/lib/upload/upload-errors";
+import {
+  decryptMetadata,
+  ENCRYPTION_OVERHEAD_PER_CHUNK,
+  FileMetadata,
+  importKeyFromFragment,
+} from "@file-sharer/shared";
+import { ApiError } from "next/dist/server/api-utils";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export interface ReceivedFile {
+  readonly fileId: string;
+  readonly metadata: FileMetadata;
+}
+
+export type FileState =
+  | { status: "idle" }
+  | {
+      status: "working";
+      chunksDone: number;
+      chunkCount: number;
+    }
+  | {
+      status: "saved";
+    }
+  | { status: "tampered"; chunkIndex: number | null }
+  | {
+      status: "failed";
+      message: string;
+    };
+
+export type ReceiveState =
+  | { status: "opening" }
+  | { status: "password"; wrong: boolean; checking: boolean }
+  | {
+      status: "ready";
+      expiresAt: Date;
+      hasPassword: boolean;
+      files: ReceivedFile[];
+      fileStates: Record<string, FileState>;
+      focusId: string | null;
+      tamperedNotice: boolean;
+    }
+  | {
+      status: "unavailable";
+    }
+  | {
+      status: "incomplete-link";
+    }
+  | {
+      status: "error";
+      message: string;
+    };
+
+class KeyMismatchError extends Error {}
+
+function isUnavailable(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.statusCode === 404 || error.statusCode === 410)
+  );
+}
+
+export function useReceiveflow(transferId: string) {
+  const [state, setState] = useState<ReceiveState>({
+    status: "opening",
+  });
+
+  const keyRef = useRef<CryptoKey | null>(null);
+  const passwordRef = useRef<string | undefined>(undefined);
+  const lifetimeRef = useRef<AbortController | null>(null);
+  const downloadRef = useRef<AbortController | null>(null);
+
+  const open = useCallback(
+    async (
+      password: string | undefined,
+      signal: AbortSignal,
+      hasPassword: boolean,
+    ) => {
+      const key = keyRef.current;
+      if (!key) return;
+      const opened = await openTransfer(transferId, password, signal);
+
+      const fileStates: Record<string, FileState> = {};
+      const files = await Promise.all(
+        opened.files.map(async (file) => {
+          let metadata: FileMetadata;
+          try {
+            metadata = await decryptMetadata(key, file.encryptMetadata);
+          } catch {
+            throw new KeyMismatchError();
+          }
+          const consistent =
+            metadata.chunkCount === file.chunkCount &&
+            file.sizeBytes ===
+              metadata.size +
+                metadata.chunkCount * ENCRYPTION_OVERHEAD_PER_CHUNK;
+          fileStates[file.fileId] = consistent
+            ? {
+                status: "idle",
+              }
+            : {
+                status: "tampered",
+                chunkIndex: null,
+              };
+          return {
+            fileId: file.fileId,
+            metadata,
+          };
+        }),
+      );
+
+      passwordRef.current = password;
+      setState({
+        status: "ready",
+        expiresAt: opened.expiresAt,
+        hasPassword,
+        files,
+        fileStates,
+        focusId: files[0].fileId ?? null,
+        tamperedNotice: false,
+      });
+    },
+    [transferId],
+  );
+
+  const handleOpenError = useCallback((error: unknown) => {
+    if (isAbortError(error)) return;
+    if (isUnavailable(error))
+      setState({
+        status: "unavailable",
+      });
+    else if (error instanceof KeyMismatchError)
+      setState({
+        status: "incomplete-link",
+      });
+    else
+      setState({
+        status: "error",
+        message:
+          "Couldn't open this link. Check your connection and reload the page.",
+      });
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    lifetimeRef.current = controller;
+
+    void (async () => {
+      try {
+        keyRef.current = await importKeyFromFragment(window.location.hash);
+      } catch {
+        setState({
+          status: "incomplete-link",
+        });
+        return;
+      }
+      try {
+        const info = await getTransferInfo(transferId, controller.signal);
+        if (info.passwordRequired)
+          setState({
+            status: "password",
+            wrong: false,
+            checking: false,
+          });
+        else await open(undefined, controller.signal, false);
+      } catch (error) {
+        handleOpenError(error);
+      }
+    })();
+
+    return () => {
+      controller.abort();
+      downloadRef.current?.abort();
+    };
+  }, [transferId, open, handleOpenError]);
+
+  const submitPassword = useCallback(
+    async (password: string) => {
+      const signal = lifetimeRef.current?.signal;
+      if (!signal) return;
+
+      setState({
+        status: "password",
+        wrong: false,
+        checking: true,
+      });
+      try {
+        await open(password, signal, true);
+      } catch (error) {
+        if (error instanceof ApiError && error.statusCode === 401) {
+          setState({
+            status: "password",
+            wrong: true,
+            checking: false,
+          });
+        } else handleOpenError(error);
+      }
+    },
+    [open, handleOpenError],
+  );
+
+  const setFileState = useCallback(
+    (
+      fileId: string,
+      next: FileState,
+      extra?: {
+        tamperedNotice?: boolean;
+      },
+    ) => {
+      setState((current) =>
+        current.status === "ready"
+          ? {
+              ...current,
+              fileStates: {
+                ...current.fileStates,
+                [fileId]: next,
+              },
+              focusId: fileId,
+              tamperedNotice: extra?.tamperedNotice ?? current.tamperedNotice,
+            }
+          : current,
+      );
+    },
+    [],
+  );
+
+  const save = useCallback(
+    (file: ReceivedFile) => {
+      const key = keyRef.current;
+      if (!key || downloadRef.current) return;
+
+      const targetPromise = openSaveTarget(file.metadata.name);
+      const controller = new AbortController();
+      downloadRef.current = controller;
+
+      void (async () => {
+        try {
+          const target = await targetPromise;
+          setFileState(file.fileId, {
+            status: "working",
+            chunksDone: 0,
+            chunkCount: file.metadata.chunkCount,
+          });
+
+          const { downloadUrls } = await getDownloadUrls(
+            transferId,
+            file.fileId,
+            passwordRef.current,
+            controller.signal,
+          );
+          await downloadFile({
+            key,
+            metadata: file.metadata,
+            urls: downloadUrls,
+            target,
+            signal: controller.signal,
+            onProgress: ({ chunksDone, chunkCount }) =>
+              setFileState(file.fileId, {
+                status: "working",
+                chunksDone,
+                chunkCount,
+              }),
+          });
+          setFileState(file.fileId, { status: "saved" });
+        } catch (error) {
+          if (error instanceof SaveCancelledError || isAbortError(error)) {
+            setFileState(file.fileId, { status: "idle" });
+          } else if (error instanceof TamperedChunkError) {
+            setFileState(
+              file.fileId,
+              { status: "tampered", chunkIndex: error.chunkIndex },
+              { tamperedNotice: true },
+            );
+          } else if (error instanceof FileMismatchError) {
+            setFileState(
+              file.fileId,
+              { status: "tampered", chunkIndex: null },
+              { tamperedNotice: true },
+            );
+          } else if (isUnavailable(error)) {
+            setState({ status: "unavailable" });
+          } else {
+            const message =
+              error instanceof ChunkDownloadError && error.status === 403
+                ? "The download link timed out. Press Save to try again."
+                : "The download was interrupted. Check your connection and try again.";
+            setFileState(file.fileId, { status: "failed", message });
+          }
+        } finally {
+          if (downloadRef.current === controller) downloadRef.current = null;
+        }
+      })();
+    },
+    [transferId, setFileState],
+  );
+
+  const cancel = useCallback(() => downloadRef.current?.abort(), []);
+
+  const dismissTampered = useCallback(() => {
+    setState((current) =>
+      current.status === "ready"
+        ? {
+            ...current,
+            tamperedNotice: false,
+          }
+        : current,
+    );
+  }, []);
+
+  return {
+    state,
+    submitPassword,
+    save,
+    cancel,
+    dismissTampered,
+  };
+}
