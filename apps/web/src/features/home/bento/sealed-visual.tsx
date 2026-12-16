@@ -7,9 +7,11 @@ const PLAIN =
     " ",
   );
 const SEALED =
-  "e7 2e 15 44 86 5b c9 0c f6 9f b8 de d1 3a a3 71 0c 9f e7 a3 5b 15 de 3a 71 f6 c9 86 2e b8 44 d1".split(
+  "e7 2e 15 44 86 5b c9 0c f6 9f b8 de d1 3a a3 71 6a 9f e7 a3 5b 15 de 3a 4e f6 c9 86 2e b8 44 d1".split(
     " ",
   );
+
+const BYTES = PLAIN.map((plain, i) => ({ plain, sealed: SEALED[i] }));
 
 const CELL =
   "relative flex h-[30px] items-center justify-center overflow-hidden rounded-md font-mono text-[10px]";
@@ -42,12 +44,12 @@ export function SealedVisual() {
       </svg>
 
       <div className="max-w-95 gap-1.25 grid w-full flex-1 grid-cols-8">
-        {PLAIN.map((hex, index) => (
+        {BYTES.map(({ plain, sealed }) => (
           <span
-            key={index}
+            key={plain + sealed}
             className={cn(s.cell, CELL, "bg-canvas text-muted")}
           >
-            {hex}
+            {plain}
             <span
               className={cn(
                 s.loop,
@@ -55,7 +57,7 @@ export function SealedVisual() {
                 "bg-accent text-accent-ink absolute inset-0 flex items-center justify-center",
               )}
             >
-              {SEALED[index]}
+              {sealed}
             </span>
           </span>
         ))}
