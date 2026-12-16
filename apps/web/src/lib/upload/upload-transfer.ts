@@ -178,9 +178,10 @@ export async function uploadTransfer(
     throw error;
   }
 
-  const completed = await completeTransfer(created.tranferId, signal);
-
-  const keyFragment = await exportKeyToFragment(key);
+  const [completed, keyFragment] = await Promise.all([
+    completeTransfer(created.transferId, signal),
+    exportKeyToFragment(key),
+  ]);
   const origin = options.origin ?? window.location.origin;
 
   return {

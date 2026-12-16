@@ -27,6 +27,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+async function readJsonBody(response: Response): Promise<unknown> {
+  const text = await response.text();
+  if (text === "") return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 async function request<S extends z.ZodType>(
   path: string,
   init: RequestInit,
@@ -40,16 +50,10 @@ async function request<S extends z.ZodType>(
     throw new ApiError(0, "network", "Could not reach the server", cause);
   }
 
-  const text = await response.text();
-  let body: unknown;
-
-  try {
-    body = text === "" ? undefined : JSON.parse(text);
-  } catch {
-    body = undefined;
-  }
-
   if (!response.ok) {
+    // Error bodies are best-effort: the server's JSON error if there is one,
+    // otherwise a message built from the status code.
+    const body = await readJsonBody(response);
     const code =
       isRecord(body) && typeof body.error === "string" ? body.error : "unknown";
     const message =
@@ -60,12 +64,12 @@ async function request<S extends z.ZodType>(
     throw new ApiError(response.status, code, message, body);
   }
 
-  const parsed = schema.safeParse(body);
+  const parsed = schema.safeParse(await readJsonBody(response));
   if (!parsed.success) {
     throw new ApiError(
       response.status,
       "bad_response",
-      "The server sent an  unexpected response",
+      "The server sent an unexpected response",
       parsed.error.issues,
     );
   }

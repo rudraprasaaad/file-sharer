@@ -9,12 +9,14 @@ export function formatTimeLeft(expiresAt: Date, now: number): string {
   return `${rest} min`;
 }
 
+const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 export function formatDateTime(date: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+  return dateTimeFormat.format(date);
 }
