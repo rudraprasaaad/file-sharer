@@ -10,12 +10,23 @@ function extensionOf(name: string): string {
   return dot > 0 ? name.slice(dot + 1, dot + 5).toUpperCase() : "FILE";
 }
 
+const fileIds = new WeakMap<File, string>();
+
+function fileKey(file: File): string {
+  let id = fileIds.get(file);
+  if (!id) {
+    id = crypto.randomUUID();
+    fileIds.set(file, id);
+  }
+  return id;
+}
+
 export function FileList({ files, onRemove }: FileListProps) {
   return (
     <ul className="flex max-h-52 flex-col overflow-y-auto">
       {files.map((file, index) => (
         <li
-          key={`${file.name}-${index}`}
+          key={fileKey(file)}
           className="flex items-center gap-3 rounded-xl py-2 pl-2.5 pr-1"
         >
           <span className="bg-placeholder text-muted flex size-9 shrink-0 items-center justify-center rounded-lg font-mono text-[10px] font-medium">
