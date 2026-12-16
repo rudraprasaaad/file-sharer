@@ -1,4 +1,4 @@
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
 
