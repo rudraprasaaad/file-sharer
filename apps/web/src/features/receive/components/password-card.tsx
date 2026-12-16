@@ -33,7 +33,6 @@ export function PasswordCard({ wrong, checking, onSubmit }: PasswordCardProps) {
             name="password"
             type="password"
             autoComplete="off"
-            autoFocus
             required
             maxLength={128}
             aria-invalid={wrong}
