@@ -11,6 +11,11 @@ interface ShareResultProps {
 
 const COPIED_RESET_MS = 1600;
 
+const expiryFormat = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 function splitLink(link: string): { path: string; key: string } {
   const hash = link.indexOf("#");
   return hash === -1
@@ -29,10 +34,7 @@ export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
   const canShare =
     typeof navigator !== "undefined" && typeof navigator.share == "function";
 
-  const expires = new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(result.expiresAt);
+  const expires = expiryFormat.format(result.expiresAt);
 
   const copy = async () => {
     try {
