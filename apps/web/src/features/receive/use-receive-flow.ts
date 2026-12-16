@@ -122,6 +122,7 @@ export function useReceiveflow(transferId: string) {
         }),
       );
 
+      if (signal.aborted) return;
       passwordRef.current = password;
       setState({
         status: "ready",
@@ -129,7 +130,7 @@ export function useReceiveflow(transferId: string) {
         hasPassword,
         files,
         fileStates,
-        focusId: files[0].fileId ?? null,
+        focusId: files[0]?.fileId ?? null,
         tamperedNotice: false,
       });
     },
@@ -160,15 +161,15 @@ export function useReceiveflow(transferId: string) {
 
     void (async () => {
       try {
-        keyRef.current = await importKeyFromFragment(window.location.hash);
-      } catch {
-        setState({
-          status: "incomplete-link",
-        });
-        return;
-      }
-      try {
+        const key = await importKeyFromFragment(window.location.hash).catch(
+          () => {
+            throw new KeyMismatchError();
+          },
+        );
+        if (controller.signal.aborted) return;
+        keyRef.current = key;
         const info = await getTransferInfo(transferId, controller.signal);
+        if (controller.signal.aborted) return;
         if (info.passwordRequired)
           setState({
             status: "password",
@@ -177,6 +178,7 @@ export function useReceiveflow(transferId: string) {
           });
         else await open(undefined, controller.signal, false);
       } catch (error) {
+        if (controller.signal.aborted) return;
         handleOpenError(error);
       }
     })();
