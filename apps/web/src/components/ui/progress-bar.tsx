@@ -12,7 +12,7 @@ interface ProgressBarProps {
 export function ProgressBar({ value, label, className }: ProgressBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    barRef.current?.style.setProperty("transform", `scaleX(${value})`);
+    barRef.current?.style.setProperty("--tw-scale-x", String(value));
   }, [value]);
 
   return (
@@ -23,7 +23,7 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       aria-valuemax={100}
       aria-valuenow={Math.round(value * 100)}
       className={cn(
-        "overlow-hidden bg-placeholder h-1 rounded-full",
+        "bg-placeholder h-1 overflow-hidden rounded-full",
         className,
       )}
     >
