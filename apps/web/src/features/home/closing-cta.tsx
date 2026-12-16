@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buttonClassName } from "@/components/ui/button";
+import { buttonClassName } from "@/components/ui/button-variants";
 import { Container } from "@/components/layout/container";
 
 export function ClosingCta() {
