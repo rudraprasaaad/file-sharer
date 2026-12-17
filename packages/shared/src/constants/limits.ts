@@ -1,26 +1,26 @@
 const MIB = 1024 * 1024;
-const GIB = 1024 * MIB;
 
-const MAX_STORED_BYTES = 2 * GIB;
-const MIN_CHUNKS_BYTES = 1 * MIB;
+const MAX_FILE_BYTES = 100 * MIB;
+const MAX_TRANSFER_BYTES = 250 * MIB;
+const MIN_CHUNK_BYTES = 1 * MIB;
 
 export const LIMITS = {
-  maxFilesPerTransfer: 50,
+  maxFilesPerTransfer: 10,
 
-  maxStoreBytesPerFile: MAX_STORED_BYTES,
-  maxStoredBytesPerTransfer: MAX_STORED_BYTES,
+  maxFileBytes: MAX_FILE_BYTES,
+  maxTransferBytes: MAX_TRANSFER_BYTES,
 
-  minChunkBytes: MIN_CHUNKS_BYTES,
+  minChunkBytes: MIN_CHUNK_BYTES,
   maxChunkBytes: 16 * MIB,
   defaultChunkBytes: 8 * MIB,
 
-  maxChunksPerFile: Math.ceil(MAX_STORED_BYTES / MIN_CHUNKS_BYTES),
+  maxChunkPerFile: Math.ceil(MAX_FILE_BYTES / MIN_CHUNK_BYTES),
 
   maxEncryptedMetadataChars: 4096,
 
   minPasswordLength: 6,
-  maxPasswordLenghth: 128,
-};
+  maxPasswordLength: 128,
+} as const;
 
 export const EXPIRY_OPTIONS = ["1h", "24h", "7d"] as const;
 export type ExpiryOption = (typeof EXPIRY_OPTIONS)[number];
