@@ -13,7 +13,7 @@ const createTransferFileSchema = z.object({
 
 export const createTransferSchema = z
   .object({
-    chunskSize: z
+    chunkSize: z
       .number()
       .int()
       .min(LIMITS.minChunkBytes)
@@ -39,7 +39,7 @@ export const createTransferSchema = z
 
       const expectedChunks = Math.max(
         1,
-        Math.ceil(plaintextBytes / data.chunskSize),
+        Math.ceil(plaintextBytes / data.chunkSize),
       );
 
       if (plaintextBytes < 0 || file.chunkCount !== expectedChunks) {
