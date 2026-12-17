@@ -22,6 +22,16 @@ export class UploadIncompleteError extends Error {
   }
 }
 
+export class UploadRejectedError extends Error {
+  constructor(
+    readonly fileId: string,
+    readonly problems: readonly string[],
+  ) {
+    super(`Upload for file ${fileId} was rejected: ${problems.join("; ")}`);
+    this.name = "UploadRejectedError";
+  }
+}
+
 export class TransferStateConflictError extends Error {
   constructor(readonly transferId: string) {
     super(`Transfer ${transferId} changed state while completing`);
