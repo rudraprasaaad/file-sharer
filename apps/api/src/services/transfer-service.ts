@@ -13,6 +13,7 @@ import {
   TransferNotFoundError,
   TransferStateConflictError,
   UploadIncompleteError,
+  UploadRejectedError,
 } from "../domain/errors";
 import { isExpired } from "../domain/is-expired";
 import { ObjectInspector } from "../interfaces/object-inspector";
@@ -56,6 +57,16 @@ export interface OpenTransferResult {
 export interface CompleteTransferResult {
   readonly transferId: string;
   readonly expiresAt: Date;
+}
+
+const MAX_PROBLEMS_SHOWN = 10;
+
+function summarize(problems: string[]): string[] {
+  const shown = problems.slice(0, MAX_PROBLEMS_SHOWN);
+  if (problems.length > shown.length) {
+    shown.push(`...and ${problems.length - shown.length} more`);
+  }
+  return shown;
 }
 
 export class TransferService {
@@ -180,14 +191,16 @@ export class TransferService {
   ): Promise<void> {
     const stored = await this.objectInspector.listSizes(file.r2Prefix);
     const expectedSizes = expectedChunkSizes(file, chunkSize);
-    const problems: string[] = [];
+
+    const missing: string[] = [];
+    const invalid: string[] = [];
 
     expectedSizes.forEach((expectedSize, index) => {
       const actual = stored.get(chunkKey(file.r2Prefix, index));
       if (actual === undefined) {
-        problems.push(`chunk ${index} is missing`);
+        missing.push(`chunk ${index} is missing`);
       } else if (actual !== expectedSize) {
-        problems.push(
+        invalid.push(
           `chunk ${index} has ${actual} bytes, expected ${expectedSize}`,
         );
       }
@@ -197,19 +210,14 @@ export class TransferService {
     const unexpected = [...stored.keys()].filter(
       (key) => !expectedKeys.has(key),
     );
-
     if (unexpected.length > 0) {
-      problems.push(`${unexpected.length} unexpected object(s) in storage`);
+      invalid.push(`${unexpected.length} unexpected object(s) in storage`);
     }
 
-    if (problems.length > 0) {
-      const shown = problems.slice(0, 10);
-      if (problems.length > shown.length) {
-        shown.push(`...and ${problems.length - shown.length} more`);
-      }
-
-      throw new UploadIncompleteError(file.id, shown);
-    }
+    if (invalid.length > 0)
+      throw new UploadRejectedError(file.id, summarize(invalid));
+    if (missing.length > 0)
+      throw new UploadIncompleteError(file.id, summarize(missing));
   }
 
   async getPublicInfo(transferId: string): Promise<{
