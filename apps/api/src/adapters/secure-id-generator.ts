@@ -13,7 +13,7 @@ export class SecureIdGenerator implements IdGenerator {
     ).join("");
   }
 
-  fieldId(): string {
+  fileId(): string {
     return crypto.randomUUID();
   }
 }
