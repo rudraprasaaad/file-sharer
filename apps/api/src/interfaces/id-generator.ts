@@ -1,4 +1,4 @@
 export interface IdGenerator {
   transferId(): string;
-  fieldId(): string;
+  fileId(): string;
 }

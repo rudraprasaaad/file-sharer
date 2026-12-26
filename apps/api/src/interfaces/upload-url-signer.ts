@@ -1,6 +1,6 @@
 export interface UploadUrlSigner {
   signUploads(
     keys: readonly string[],
-    expiresInSecons: number,
+    expiresInSeconds: number,
   ): Promise<string[]>;
 }
