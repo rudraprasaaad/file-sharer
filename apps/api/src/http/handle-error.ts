@@ -7,6 +7,7 @@ import {
   TransferNotFoundError,
   TransferStateConflictError,
   UploadIncompleteError,
+  UploadRejectedError,
 } from "../domain/errors";
 import { Logger } from "../interfaces/logger";
 import { AppEnv } from "./app-env";
@@ -36,11 +37,26 @@ export function createErrorHandler(logger: Logger): ErrorHandler<AppEnv> {
       return c.json(
         {
           error: "upload_incomplete",
-          message: "Some chunks are missing or have the wrong size",
+          message: "Some chunks are missing",
           fileId: error.fileId,
           problems: error.problems,
         },
         409,
+      );
+    }
+
+    if (error instanceof UploadRejectedError) {
+      logger.warn("Upload rejected", {
+        requestId,
+        fileId: error.fileId,
+        problems: error.problems,
+      });
+      return c.json(
+        {
+          error: "upload_rejected",
+          message: "Upload rejected",
+        },
+        422,
       );
     }
 
