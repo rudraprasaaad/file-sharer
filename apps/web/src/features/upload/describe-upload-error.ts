@@ -2,7 +2,7 @@ import {
   UploadHttpError,
   UploadNetworkError,
 } from "@/lib/upload/upload-errors";
-import { ApiError } from "next/dist/server/api-utils";
+import { ApiError } from "@/lib/api/api-client";
 
 export function describeUploadError(error: unknown): string {
   if (error instanceof UploadNetworkError) {
@@ -12,11 +12,11 @@ export function describeUploadError(error: unknown): string {
     return "The upload took too long and its upload links expired. Please start again.";
   }
   if (error instanceof ApiError) {
-    if (error.statusCode === 0)
+    if (error.status === 0)
       return "Can't reach Fragment right now. Check your connection and try again";
-    if (error.statusCode === 429)
+    if (error.status === 429)
       return "Too many uploads at once. Wait a minute and try again.";
-    if (error.statusCode === 400 || error.statusCode === 413)
+    if (error.status === 400 || error.status === 413)
       return "These files can't be sent. They may be too large or too many";
   }
 
