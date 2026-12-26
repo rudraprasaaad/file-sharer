@@ -9,5 +9,9 @@ export interface TransferRepository {
 
   markActive(id: string): Promise<boolean>;
 
+  markExpired(id: string): Promise<boolean>;
+
+  expireStalePending(createdBefore: Date): Promise<number>;
+
   findExpired(now: Date, limit: number): Promise<Transfer[]>;
 }

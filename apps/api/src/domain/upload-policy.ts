@@ -1,0 +1,3 @@
+export const UPLOAD_URL_TTL_SECONDS = 6 * 60 * 60;
+
+export const PENDING_TIMEOUT_SECONDS = UPLOAD_URL_TTL_SECONDS + 15 * 60;
