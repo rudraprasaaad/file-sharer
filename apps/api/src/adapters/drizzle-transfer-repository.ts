@@ -3,7 +3,7 @@ import {
   asc,
   eq,
   files,
-  inArray,
+  or,
   lte,
   TransferRow,
   transfers,
@@ -71,6 +71,39 @@ export class DrizzleTransferRepository implements TransferRepository {
     return updated.length > 0;
   }
 
+  async markExpired(id: string): Promise<boolean> {
+    const updated = await this.db
+      .update(transfers)
+      .set({
+        status: "expired",
+      })
+      .where(and(eq(transfers.id, id), eq(transfers.status, "pending")))
+      .returning({
+        id: transfers.id,
+      });
+
+    return updated.length > 0;
+  }
+
+  async expireStalePending(createdBefore: Date): Promise<number> {
+    const updated = await this.db
+      .update(transfers)
+      .set({
+        status: "expired",
+      })
+      .where(
+        and(
+          eq(transfers.status, "pending"),
+          lte(transfers.createdAt, createdBefore),
+        ),
+      )
+      .returning({
+        id: transfers.id,
+      });
+
+    return updated.length;
+  }
+
   async findExpired(now: Date, limit: number): Promise<Transfer[]> {
     const transferRows = await this.db
       .select()
@@ -85,10 +118,7 @@ export class DrizzleTransferRepository implements TransferRepository {
       .select()
       .from(files)
       .where(
-        inArray(
-          files.transferId,
-          transferRows.map((row) => row.id),
-        ),
+        or(lte(transfers.expiresAt, now), eq(transfers.status, "expired")),
       );
 
     const filesByTransfer = new Map<string, FileRow[]>();
