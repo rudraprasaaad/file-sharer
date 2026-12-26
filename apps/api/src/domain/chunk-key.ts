@@ -1,5 +1,5 @@
 export function filePrefix(transferId: string, fileId: string): string {
-  return `${transferId}/${fileId}`;
+  return `${transferId}/${fileId}/`;
 }
 
 export function chunkKey(prefix: string, index: number): string {
