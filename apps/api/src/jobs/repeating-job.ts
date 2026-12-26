@@ -42,7 +42,7 @@ export class RepeatingJob {
     } catch (error) {
       this.options.logger.error("Job run failed", {
         job: this.options.name,
-        err: Error,
+        err: error,
       });
     }
   }

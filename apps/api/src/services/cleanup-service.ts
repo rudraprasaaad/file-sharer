@@ -1,6 +1,7 @@
 import { chunkKeys } from "../domain/chunk-key";
 import { ObjectDeletionError } from "../domain/errors";
 import { Transfer } from "../domain/transfer";
+import { PENDING_TIMEOUT_SECONDS } from "../domain/upload-policy";
 import { Clock } from "../interfaces/clock";
 import { Logger } from "../interfaces/logger";
 import { ObjectDeleter } from "../interfaces/object-deleter";
@@ -39,6 +40,18 @@ export class CleanupService {
     let deleted = 0;
     let failed = 0;
 
+    const staleCutoff = new Date(
+      this.clock.now().getTime() - PENDING_TIMEOUT_SECONDS * 1000,
+    );
+
+    const condemned = await this.repository.expireStalePending(staleCutoff);
+
+    if (condemned > 0) {
+      this.logger.info("Condemned stale pending transfers", {
+        count: condemned,
+      });
+    }
+
     while (!shouldStop()) {
       const batch = await this.repository.findExpired(
         this.clock.now(),
@@ -48,17 +61,17 @@ export class CleanupService {
 
       let deletedInBatch = 0;
 
-      for (const tranfser of batch) {
+      for (const transfer of batch) {
         if (shouldStop()) break;
 
         try {
-          await this.cleanTransfer(tranfser);
+          await this.cleanTransfer(transfer);
           deleted += 1;
           deletedInBatch += 1;
         } catch (error) {
           failed += 1;
           this.logger.error("Failed to clean transfer", {
-            transferId: tranfser.id,
+            transferId: transfer.id,
             err: error,
             failedKeySample:
               error instanceof ObjectDeletionError
