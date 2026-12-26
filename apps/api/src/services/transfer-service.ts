@@ -20,8 +20,8 @@ import { ObjectInspector } from "../interfaces/object-inspector";
 import { expectedChunkSizes } from "../domain/expected-chunk-sizes";
 import { DownloadUrlSigner } from "../interfaces/download-url-signer";
 import { Logger } from "../interfaces/logger";
+import { UPLOAD_URL_TTL_SECONDS } from "../domain/upload-policy";
 
-const UPLOAD_URL_TTL_SECONDS = 6 * 60 * 60;
 const DOWNLOAD_URL_TTL_SECONDS = 60 * 60;
 
 export interface TransferServiceDependencies {
@@ -105,7 +105,7 @@ export class TransferService {
         : await this.passwordHasher.hash(input.password);
 
     const files: TransferFile[] = input.files.map((file) => {
-      const fileId = this.ids.fieldId();
+      const fileId = this.ids.fileId();
       return {
         id: fileId,
         r2Prefix: filePrefix(transferId, fileId),
@@ -115,12 +115,17 @@ export class TransferService {
       };
     });
 
+    const uploadTtlSeconds = Math.min(
+      UPLOAD_URL_TTL_SECONDS,
+      EXPIRY_SECONDS[input.expiry],
+    );
+
     const signedFiles = await Promise.all(
       files.map(async (file) => ({
         fileId: file.id,
         uploadUrls: await this.uploadSigner.signUploads(
           chunkKeys(file.r2Prefix, file.chunkCount),
-          UPLOAD_URL_TTL_SECONDS,
+          uploadTtlSeconds,
         ),
       })),
     );
@@ -160,11 +165,28 @@ export class TransferService {
         expiresAt: transfer.expiresAt,
       };
     }
-    await Promise.all(
-      transfer?.files.map((file) =>
+
+    const results = await Promise.allSettled(
+      transfer.files.map((file) =>
         this.assertFileFullyUploaded(file, transfer.chunkSize),
       ),
     );
+
+    const failures = results.flatMap((result) =>
+      result.status === "rejected" ? [result.reason as unknown] : [],
+    );
+
+    const rejection = failures.find(
+      (error): error is UploadRejectedError =>
+        error instanceof UploadRejectedError,
+    );
+
+    if (rejection !== undefined) {
+      await this.repository.markExpired(transferId);
+      throw rejection;
+    }
+
+    if (failures.length > 0) throw failures[0];
 
     const activated = await this.repository.markActive(transferId);
 
@@ -284,7 +306,7 @@ export class TransferService {
       ttlSeconds,
     );
 
-    this.logger.info("Download URLs issues", {
+    this.logger.info("Download URLs issued", {
       transferId,
       fileId,
       chunkCount: file.chunkCount,
