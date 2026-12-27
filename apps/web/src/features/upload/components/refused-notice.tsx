@@ -2,7 +2,11 @@ import { LIMITS } from "@file-sharer/shared";
 import { formatBytes } from "@/lib/format-bytes";
 import type { RefusedFile } from "../check-limits";
 
-export function RefusedNotice({ refused }: { refused: readonly RefusedFile[] }) {
+export function RefusedNotice({
+  refused,
+}: {
+  refused: readonly RefusedFile[];
+}) {
   if (refused.length === 0) return null;
 
   const tooLarge = refused.filter((file) => file.reason === "too-large");
@@ -12,7 +16,7 @@ export function RefusedNotice({ refused }: { refused: readonly RefusedFile[] }) 
   return (
     <div
       role="status"
-      className="text-muted flex flex-col gap-0.5 break-words px-2.5 pt-2 text-xs leading-relaxed"
+      className="text-muted wrap-break-word flex flex-col gap-0.5 px-2.5 pt-2 text-xs leading-relaxed"
     >
       {tooLarge.length > 0 && (
         <p>
