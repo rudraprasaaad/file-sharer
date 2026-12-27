@@ -3,11 +3,17 @@ import { Button } from "@/components/ui/button";
 
 interface PasswordCardProps {
   wrong: boolean;
+  lockedMessage?: string;
   checking: boolean;
   onSubmit: (password: string) => void;
 }
 
-export function PasswordCard({ wrong, checking, onSubmit }: PasswordCardProps) {
+export function PasswordCard({
+  wrong,
+  lockedMessage,
+  checking,
+  onSubmit,
+}: PasswordCardProps) {
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const password = String(
@@ -40,15 +46,26 @@ export function PasswordCard({ wrong, checking, onSubmit }: PasswordCardProps) {
             className="bg-canvas text-ink aria-invalid:shadow-[inset_0_0_0_1.5px_var(--color-ink)] h-12 rounded-xl px-3.5 text-base"
           />
         </label>
-        {wrong && (
+        {lockedMessage ? (
           <p
             id="password-error"
             role="alert"
             className="animate-swap flex items-center gap-2 text-[13px]"
           >
             <span aria-hidden className="bg-ink size-1.5 rounded-full" />
-            That password didn’t work. Check with the sender and try again.
+            {lockedMessage}
           </p>
+        ) : (
+          wrong && (
+            <p
+              id="password-error"
+              role="alert"
+              className="animate-swap flex items-center gap-2 text-[13px]"
+            >
+              <span aria-hidden className="bg-ink size-1.5 rounded-full" />
+              That password didn’t work. Check with the sender and try again.
+            </p>
+          )
         )}
         <Button type="submit" size="lg" disabled={checking}>
           {checking ? "Checking…" : "Unlock"}

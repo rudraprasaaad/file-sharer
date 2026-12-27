@@ -1,8 +1,10 @@
 import {
+  ApiError,
   getDownloadUrls,
   getTransferInfo,
   openTransfer,
 } from "@/lib/api/api-client";
+import { describeWait, retryAfterSeconds } from "@/lib/api/retry-after";
 import {
   ChunkDownloadError,
   FileMismatchError,
@@ -17,7 +19,6 @@ import {
   FileMetadata,
   importKeyFromFragment,
 } from "@file-sharer/shared";
-import { ApiError } from "next/dist/server/api-utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export interface ReceivedFile {
@@ -43,7 +44,12 @@ export type FileState =
 
 export type ReceiveState =
   | { status: "opening" }
-  | { status: "password"; wrong: boolean; checking: boolean }
+  | {
+      status: "password";
+      wrong: boolean;
+      checking: boolean;
+      lockedMessage?: string;
+    }
   | {
       status: "ready";
       expiresAt: Date;
@@ -69,7 +75,7 @@ class KeyMismatchError extends Error {}
 function isUnavailable(error: unknown): boolean {
   return (
     error instanceof ApiError &&
-    (error.statusCode === 404 || error.statusCode === 410)
+    (error.status === 404 || error.status === 410)
   );
 }
 
@@ -147,6 +153,11 @@ export function useReceiveflow(transferId: string) {
       setState({
         status: "incomplete-link",
       });
+    else if (error instanceof ApiError && error.status === 429)
+      setState({
+        status: "error",
+        message: `Too many requests. Try again ${describeWait(retryAfterSeconds(error))}.`,
+      });
     else
       setState({
         status: "error",
@@ -202,11 +213,22 @@ export function useReceiveflow(transferId: string) {
       try {
         await open(password, signal, true);
       } catch (error) {
-        if (error instanceof ApiError && error.statusCode === 401) {
+        if (error instanceof ApiError && error.status === 401) {
           setState({
             status: "password",
             wrong: true,
             checking: false,
+          });
+        } else if (
+          error instanceof ApiError &&
+          error.status === 429 &&
+          error.code === "password_locked"
+        ) {
+          setState({
+            status: "password",
+            wrong: false,
+            checking: false,
+            lockedMessage: `Too many attempts. Try again ${describeWait(retryAfterSeconds(error))}.`,
           });
         } else handleOpenError(error);
       }
@@ -296,9 +318,11 @@ export function useReceiveflow(transferId: string) {
             setState({ status: "unavailable" });
           } else {
             const message =
-              error instanceof ChunkDownloadError && error.status === 403
-                ? "The download link timed out. Press Save to try again."
-                : "The download was interrupted. Check your connection and try again.";
+              error instanceof ApiError && error.status === 429
+                ? `Too many requests. Try again ${describeWait(retryAfterSeconds(error))}.`
+                : error instanceof ChunkDownloadError && error.status === 403
+                  ? "The download link timed out. Press Save to try again."
+                  : "The download was interrupted. Check your connection and try again.";
             setFileState(file.fileId, { status: "failed", message });
           }
         } finally {

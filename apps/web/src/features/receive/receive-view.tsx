@@ -38,6 +38,7 @@ export function ReceiveView({ transferId }: { transferId: string }) {
           {state.status === "password" && (
             <PasswordCard
               wrong={state.wrong}
+              lockedMessage={state.lockedMessage}
               checking={state.checking}
               onSubmit={submitPassword}
             />
