@@ -90,6 +90,20 @@ const cleanupJob = new RepeatingJob({
 });
 cleanupJob.start();
 
+const rateLimitSweepJob = new RepeatingJob({
+  name: "rate-limit-sweep",
+  task: async () => {
+    createLimiter.sweep();
+    accessLimiter.sweep();
+  },
+  intervalMs: 60_000,
+  initialDelayMs: 60_000,
+  logger: logger.child({
+    component: "job",
+  }),
+});
+rateLimitSweepJob.start();
+
 let shuttingDown = false;
 
 async function shutdown(signal: string): Promise<void> {
@@ -99,6 +113,7 @@ async function shutdown(signal: string): Promise<void> {
 
   await server.stop();
   await cleanupJob.stop();
+  await rateLimitSweepJob.stop();
   await closeDb();
   process.exit(0);
 }

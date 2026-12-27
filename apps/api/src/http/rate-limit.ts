@@ -18,7 +18,10 @@ export class FixedWindowLimiter {
 
   hit(key: string): number {
     const now = this.now();
-    this.sweep(now);
+    if (now >= this.nextSweepAt) {
+      this.nextSweepAt = now + this.rule.windowMs;
+      this.sweep(now);
+    }
 
     const window = this.windows.get(key);
     if (window === undefined || window.resetAt <= now) {
@@ -31,9 +34,7 @@ export class FixedWindowLimiter {
     return Math.max(1, Math.ceil((window.resetAt - now) / 1000));
   }
 
-  private sweep(now: number): void {
-    if (now < this.nextSweepAt) return;
-    this.nextSweepAt = now + this.rule.windowMs;
+  sweep(now = this.now()): void {
     for (const [key, window] of this.windows) {
       if (window.resetAt <= now) this.windows.delete(key);
     }
