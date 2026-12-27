@@ -9,8 +9,8 @@ export function TransferFacts({
 }) {
   const facts = [
     ["Expires", formatDateTime(expiresAt)],
-    ["Encryption", "AES-256-GCM, in this tab"],
-    ["Key", "From the link. Never sent to us."],
+    ["Unlocked", "In this tab (AES-256-GCM)"],
+    ["Key", "In the link. Never sent to us."],
     ["Password", hasPassword ? "Yes" : "None"],
     ["Afterwards", "Deleted from storage"],
   ] as const;

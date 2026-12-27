@@ -34,7 +34,7 @@ export function ReceiveView({ transferId }: { transferId: string }) {
             wide ? "max-w-130" : "max-w-140",
           )}
         >
-          {state.status === "opening" && <OpeningCard />}
+          {state.status === "opening" && <OpeningCard step={state.step} />}
           {state.status === "password" && (
             <PasswordCard
               wrong={state.wrong}
@@ -87,10 +87,10 @@ export function ReceiveView({ transferId }: { transferId: string }) {
       <p className="text-muted text-center text-[13px]">
         Anyone with this link can open these files.{" "}
         <Link
-          href="/#how-it-works"
+          href="/security"
           className="text-ink underline-offset-4 hover:underline"
         >
-          How it works
+          How we protect them
         </Link>
       </p>
     </div>

@@ -16,7 +16,7 @@ export function UploadProgress({ progress, onCancel }: UploadProgressProps) {
           key={percent < 12 ? "encrypting" : "sending"}
           className="animate-swap font-medium"
         >
-          {percent < 12 ? "Encrypting..." : "Sending encrypted chunks..."}
+          {percent < 12 ? "Locking your files…" : "Uploading…"}
         </span>
         <span className="text-muted font-mono text-[13px] tabular-nums">
           {percent}%

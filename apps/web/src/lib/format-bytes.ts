@@ -1,3 +1,7 @@
+export function formatMiB(bytes: number): string {
+  return `${bytes / 1024 ** 2} MiB`;
+}
+
 const UNITS = ["KB", "MB", "GB", "TB"] as const;
 
 export function formatBytes(bytes: number): string {

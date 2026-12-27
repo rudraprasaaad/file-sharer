@@ -78,7 +78,7 @@ export function HeroStage() {
                   contract-final.pdf
                 </span>
                 <span className="text-muted font-mono text-[11px]">
-                  18.4 MB · 16 chunks · AES-256-GCM
+                  18.4 MB · locked in your browser
                 </span>
               </span>
             </div>

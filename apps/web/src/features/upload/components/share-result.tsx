@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { formatBytes } from "@/lib/format-bytes";
+import { isAbortError } from "@/lib/upload/upload-errors";
 import { UploadResult } from "@/lib/upload/upload-transfer";
 import { useEffect, useRef, useState } from "react";
 
@@ -25,6 +27,8 @@ function splitLink(link: string): { path: string; key: string } {
 
 export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const linkRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
@@ -40,9 +44,16 @@ export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
     try {
       await navigator.clipboard.writeText(result.sharedLink);
       setCopied(true);
+      setCopyFailed(false);
       clearTimeout(timerRef.current);
       timerRef.current = setTimeout(() => setCopied(false), COPIED_RESET_MS);
-    } catch {}
+    } catch (error) {
+      if (isAbortError(error)) return;
+      if (linkRef.current)
+        window.getSelection()?.selectAllChildren(linkRef.current);
+      setCopied(false);
+      setCopyFailed(true);
+    }
   };
 
   const share = async () => {
@@ -69,27 +80,39 @@ export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
           </svg>
         </span>
         <h2 className="text-lg font-semibold tracking-tight">
-          Sealed and ready
+          Your link is ready
         </h2>
       </div>
 
-      <div className="bg-canvas flex items-center gap-1.5 rounded-xl py-1.5 pl-3 pr-1.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
-        <span
-          className="min-w-0 flex-1 truncate font-mono text-[13px]"
-          aria-label="Share link"
-        >
-          <span className="text-muted">{path}</span>
-          <span className="bg-accent text-accent-ink rounded px-1">{key}</span>
-        </span>
-        <Button
-          variant="ink"
-          onClick={() => void copy()}
-          className="h-10 min-w-24 rounded-lg text-sm"
-        >
-          <span key={copied ? "copied" : "copy"} className="animate-swap">
-            {copied ? "Copied" : "Copy"}
+      <div>
+        <div className="bg-canvas flex items-center gap-1.5 rounded-xl py-1.5 pl-3 pr-1.5 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <span
+            ref={linkRef}
+            className="min-w-0 flex-1 truncate font-mono text-[13px]"
+            aria-label="Share link"
+          >
+            <span className="text-muted">{path}</span>
+            <span className="bg-accent text-accent-ink rounded px-1">
+              {key}
+            </span>
           </span>
-        </Button>
+          <Button
+            variant="ink"
+            onClick={() => void copy()}
+            className="h-10 min-w-24 rounded-lg text-sm"
+          >
+            <span key={copied ? "copied" : "copy"} className="animate-swap">
+              {copied ? "Copied" : "Copy"}
+            </span>
+          </Button>
+        </div>
+        <p
+          role="status"
+          className={cn("text-[13px] leading-relaxed", copyFailed && "pt-2")}
+        >
+          {copyFailed &&
+            "Couldn’t copy automatically. The link is selected: press Ctrl+C, or ⌘C on a Mac."}
+        </p>
       </div>
       {canShare && (
         <Button variant="outline" onClick={() => void share()}>
@@ -98,8 +121,8 @@ export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
       )}
 
       <p className="text-muted text-[13px] leading-relaxed">
-        The highlighted part is the key. We never see it, so a lost link can’t
-        be recovered, by anyone.
+        The highlighted part unlocks your files. We never see it, so if the link
+        is lost, nobody can recover it.
       </p>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">

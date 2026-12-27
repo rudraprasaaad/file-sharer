@@ -15,7 +15,7 @@ export default async function ReceivePage({
   const { id } = await params;
   return (
     <>
-      <SiteHeader link={{ label: "Send your own files", href: "/" }} />
+      <SiteHeader links={[{ label: "Send your own files", href: "/" }]} />
       <main id="main">
         <ReceiveView transferId={id} />
       </main>

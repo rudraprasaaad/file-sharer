@@ -108,13 +108,18 @@ export function FilesCard({
                 <div className="pl-13 flex flex-col gap-1.5">
                   <ProgressBar
                     value={state.chunksDone / state.chunkCount}
-                    label={`Decrypting ${name}`}
+                    label={`Unlocking ${name}`}
                   />
-                  <span className="text-muted font-mono text-[11px]">
-                    decrypting chunk{" "}
-                    {Math.min(state.chunksDone + 1, state.chunkCount)} of{" "}
-                    {state.chunkCount}
-                  </span>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs font-medium tabular-nums">
+                      Unlocking…{" "}
+                      {Math.floor((state.chunksDone / state.chunkCount) * 100)}%
+                    </span>
+                    <span className="text-muted font-mono text-[11px]">
+                      piece {Math.min(state.chunksDone + 1, state.chunkCount)}{" "}
+                      of {state.chunkCount}
+                    </span>
+                  </div>
                 </div>
               )}
               {state.status === "failed" && (
@@ -128,7 +133,7 @@ export function FilesCard({
       </ul>
 
       <p className="bg-canvas text-muted mx-3 mb-3 mt-1 rounded-xl px-3.5 py-3 text-[13px] leading-relaxed">
-        Decrypted here in your browser, piece by piece.
+        Unlocked right here on your device, piece by piece.
       </p>
     </section>
   );

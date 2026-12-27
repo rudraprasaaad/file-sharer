@@ -4,6 +4,7 @@ import { cn } from "@/lib/cn";
 interface BentoTileProps {
   title: string;
   description: string;
+  detail: string;
   children: ReactNode;
   className?: string;
 }
@@ -11,6 +12,7 @@ interface BentoTileProps {
 export function BentoTile({
   title,
   description,
+  detail,
   children,
   className,
 }: BentoTileProps) {
@@ -31,6 +33,9 @@ export function BentoTile({
         <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
         <p className="text-muted max-w-110 text-sm leading-relaxed">
           {description}
+        </p>
+        <p className="text-muted pt-1 font-mono text-[11px] leading-relaxed">
+          {detail}
         </p>
       </div>
     </article>

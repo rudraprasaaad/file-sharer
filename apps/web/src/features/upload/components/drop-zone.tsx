@@ -63,8 +63,9 @@ export function DropZone({ onFiles }: DropZoneProps) {
         <span className="underline underline-offset-2">browse</span>
       </span>
       <span className="text-muted text-[13px]">
-        {formatBytes(LIMITS.maxFileBytes)} per file ·{" "}
-        {formatBytes(LIMITS.maxTransferBytes)} total · encrypted before upload
+        Up to {LIMITS.maxFilesPerTransfer} files ·{" "}
+        {formatBytes(LIMITS.maxFileBytes)} each ·{" "}
+        {formatBytes(LIMITS.maxTransferBytes)} in total
       </span>
     </label>
   );

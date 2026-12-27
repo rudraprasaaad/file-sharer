@@ -2,10 +2,19 @@ import { buttonClassName } from "@/components/ui/button-variants";
 import { STATUS_CARD_CLASS, StatusCard } from "@/components/ui/status-card";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
+import type { OpeningStep } from "../use-receive-flow";
 
 const CARD = STATUS_CARD_CLASS;
 
-export function OpeningCard() {
+const OPENING_STEPS: readonly { step: OpeningStep; label: string }[] = [
+  { step: "link", label: "Reading the link" },
+  { step: "transfer", label: "Checking the transfer" },
+  { step: "names", label: "Unlocking file names" },
+];
+
+export function OpeningCard({ step }: { step: OpeningStep }) {
+  const current = OPENING_STEPS.findIndex((item) => item.step === step);
+
   return (
     <section aria-busy="true" className={cn(CARD, "animate-swap shadow-card")}>
       <h1 className="text-[22px] font-bold tracking-[-0.03rem]">
@@ -22,10 +31,28 @@ export function OpeningCard() {
           </div>
         ))}
       </div>
-      <p className="bg-canvas text-muted rounded-xl p-3.5 font-mono text-xs">
-        Reading the key from link an decrypting the file names, here in your
-        browser.
-      </p>
+      <ol className="bg-canvas flex flex-col gap-2 rounded-xl p-3.5 text-[13px]">
+        {OPENING_STEPS.map((item, index) => (
+          <li
+            key={item.step}
+            aria-current={index === current ? "step" : undefined}
+            className={cn(
+              "flex items-center gap-2.5 transition-colors duration-150",
+              index > current && "text-muted",
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "size-2 rounded-full",
+                index > current ? "bg-placeholder" : "bg-accent",
+                index === current && "animate-pulse",
+              )}
+            />
+            {item.label}
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

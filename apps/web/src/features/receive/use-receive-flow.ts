@@ -42,8 +42,10 @@ export type FileState =
       message: string;
     };
 
+export type OpeningStep = "link" | "transfer" | "names";
+
 export type ReceiveState =
-  | { status: "opening" }
+  | { status: "opening"; step: OpeningStep }
   | {
       status: "password";
       wrong: boolean;
@@ -82,6 +84,7 @@ function isUnavailable(error: unknown): boolean {
 export function useReceiveflow(transferId: string) {
   const [state, setState] = useState<ReceiveState>({
     status: "opening",
+    step: "link",
   });
 
   const keyRef = useRef<CryptoKey | null>(null);
@@ -179,6 +182,7 @@ export function useReceiveflow(transferId: string) {
         );
         if (controller.signal.aborted) return;
         keyRef.current = key;
+        setState({ status: "opening", step: "transfer" });
         const info = await getTransferInfo(transferId, controller.signal);
         if (controller.signal.aborted) return;
         if (info.passwordRequired)
@@ -187,7 +191,10 @@ export function useReceiveflow(transferId: string) {
             wrong: false,
             checking: false,
           });
-        else await open(undefined, controller.signal, false);
+        else {
+          setState({ status: "opening", step: "names" });
+          await open(undefined, controller.signal, false);
+        }
       } catch (error) {
         if (controller.signal.aborted) return;
         handleOpenError(error);

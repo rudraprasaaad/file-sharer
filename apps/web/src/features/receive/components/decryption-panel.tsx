@@ -58,15 +58,15 @@ function cellProgress(
 function statusMessage(state: FileState, chunkCount: number): string {
   switch (state.status) {
     case "working":
-      return `${state.chunksDone} of ${chunkCount} chunks verified. Each one opens only if nothing in it changed.`;
+      return `${state.chunksDone} of ${chunkCount} pieces checked. A piece only opens if nothing in it changed.`;
     case "saved":
-      return `All ${chunkCount} chunks verified and saved. Nothing in this file was changed.`;
+      return `All ${chunkCount} pieces checked and saved. Nothing in this file was changed.`;
     case "tampered":
       return state.chunkIndex !== null
-        ? `Chunk ${state.chunkIndex + 1} failed its check, so decryption stopped there. Nothing was saved.`
+        ? `Piece ${state.chunkIndex + 1} failed its check, so unlocking stopped there. Nothing was saved.`
         : "Storage reports a different file than the sender described, so it won’t be opened.";
     default:
-      return "Ciphertext, still locked. Press Save and each chunk is checked against the key before it’s written.";
+      return "Still locked. Press Save and each piece is checked against the key before it’s saved.";
   }
 }
 
@@ -122,7 +122,7 @@ export function DecryptionPanel({ file, state }: DecryptionPanelProps) {
   return (
     <section className="animate-swap bg-surface ring-line p-5.5 flex flex-col gap-3.5 rounded-[20px] ring-1">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">Decryption</h2>
+        <h2 className="text-[15px] font-semibold">Unlocking</h2>
         <span className="text-muted truncate font-mono text-xs">
           {file.metadata.name}
         </span>

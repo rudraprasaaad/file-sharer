@@ -5,6 +5,9 @@ import { cn } from "@/lib/cn";
 import { siteConfig } from "@/config/site";
 import { Wordmark } from "../brand/workmark";
 
+const FOOTER_LINK_CLASS =
+  "hover:text-accent inline-flex min-h-8 items-center gap-1 text-sm transition-colors duration-150";
+
 const KEY_SEGMENTS = [
   { text: "nE4vR9pLq2xT8sWm", className: "" },
   { text: "Kd3ZbH7cYf0Ja6Ue", className: "blur-[0.4px] opacity-85" },
@@ -40,12 +43,29 @@ export function SiteFooter() {
                 <ul className="flex flex-col gap-1">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        className="hover:text-accent inline-flex min-h-8 items-center text-sm transition-colors duration-150"
-                      >
-                        {link.label}
-                      </Link>
+                      {"externalHref" in link ? (
+                        <a
+                          href={link.externalHref}
+                          rel="noopener"
+                          className={FOOTER_LINK_CLASS}
+                        >
+                          {link.label}
+                          <svg
+                            viewBox="0 0 24 24"
+                            aria-hidden
+                            className="size-3.5 fill-none stroke-current"
+                            strokeWidth={2}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <path d="M7 17 17 7M8 7h9v9" />
+                          </svg>
+                        </a>
+                      ) : (
+                        <Link href={link.href} className={FOOTER_LINK_CLASS}>
+                          {link.label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -69,9 +89,21 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <p className="text-muted py-4.5 px-2 text-[13px]">
-          © {new Date().getFullYear()} {siteConfig.name}
-        </p>
+        <div className="text-muted py-4.5 flex flex-wrap justify-between gap-x-6 gap-y-1 px-2 text-[13px]">
+          <p>
+            © {new Date().getFullYear()} {siteConfig.name}
+          </p>
+          <p>
+            A demo project ·{" "}
+            <a
+              href={siteConfig.sourceUrl}
+              rel="noopener"
+              className="hover:text-ink underline underline-offset-[3px] transition-colors duration-150"
+            >
+              open source
+            </a>
+          </p>
+        </div>
 
         <svg
           aria-hidden
