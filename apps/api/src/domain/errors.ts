@@ -73,3 +73,13 @@ export class RateLimitedError extends Error {
     this.name = "RateLimitedError";
   }
 }
+
+export class ResponseContractError extends Error {
+  constructor(
+    readonly route: string,
+    readonly issues: readonly unknown[],
+  ) {
+    super(`Response for ${route} does not match its schema`);
+    this.name = "ResponseContractError";
+  }
+}

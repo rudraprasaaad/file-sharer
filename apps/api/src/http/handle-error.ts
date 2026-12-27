@@ -5,6 +5,7 @@ import {
   InvalidPasswordError,
   PasswordLockedError,
   RateLimitedError,
+  ResponseContractError,
   TransferExpiredError,
   TransferNotFoundError,
   TransferStateConflictError,
@@ -114,6 +115,15 @@ export function createErrorHandler(logger: Logger): ErrorHandler<AppEnv> {
         },
         429,
       );
+    }
+
+    if (error instanceof ResponseContractError) {
+      logger.error("Response failed its contract", {
+        requestId,
+        route: error.route,
+        issues: error.issues,
+      });
+      return c.json({ error: "internal", message: "Something went wrong" }, 500);
     }
 
     logger.error("Unhandled error", { requestId, err: error });

@@ -3,9 +3,15 @@ import { TransferService } from "../services/transfer-service";
 import { bodyLimit } from "hono/body-limit";
 import {
   accessTransferSchema,
+  completeTransferResponseSchema,
+  createTransferResponseSchema,
   createTransferSchema,
+  downloadUrlsResponseSchema,
+  openTransferResponseSchema,
+  publicInfoResponseSchema,
 } from "@file-sharer/shared";
 import { parseBody } from "./parse-body";
+import { respond } from "./respond";
 import type { AppEnv } from "./app-env";
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -69,13 +75,13 @@ export function createTransferRoutes(
 
       const result = await service.create(parsed.data);
 
-      return c.json(result, 201);
+      return respond(c, createTransferResponseSchema, result, 201);
     },
   );
 
   routes.post("/:id/complete", async (c) => {
     const result = await service.complete(c.req.param("id"));
-    return c.json(result, 200);
+    return respond(c, completeTransferResponseSchema, result, 200);
   });
 
   const accesBodyLimit = bodyLimit({
@@ -93,7 +99,7 @@ export function createTransferRoutes(
   routes.get("/:id", async (c) => {
     const info = await service.getPublicInfo(c.req.param("id"));
     c.header("Cache-Control", "no-store");
-    return c.json(info);
+    return respond(c, publicInfoResponseSchema, info);
   });
 
   routes.post("/:id/access", accesBodyLimit, async (c) => {
@@ -101,7 +107,7 @@ export function createTransferRoutes(
     const result = await service.openTransfer(c.req.param("id"), password);
 
     c.header("Cache-Control", "no-store");
-    return c.json(result);
+    return respond(c, openTransferResponseSchema, result);
   });
 
   routes.post("/:id/files/:fileId/download-urls", accesBodyLimit, async (c) => {
@@ -113,7 +119,7 @@ export function createTransferRoutes(
     );
 
     c.header("Cache-Control", "no-store");
-    return c.json(result);
+    return respond(c, downloadUrlsResponseSchema, result);
   });
 
   return routes;
