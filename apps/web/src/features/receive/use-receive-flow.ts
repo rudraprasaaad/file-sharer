@@ -271,6 +271,7 @@ export function useReceiveflow(transferId: string) {
       downloadRef.current = controller;
 
       void (async () => {
+        let urlsExpireAtMs = Infinity;
         try {
           const target = await targetPromise;
           setFileState(file.fileId, {
@@ -279,12 +280,13 @@ export function useReceiveflow(transferId: string) {
             chunkCount: file.metadata.chunkCount,
           });
 
-          const { downloadUrls } = await getDownloadUrls(
+          const { downloadUrls, urlTtlSeconds } = await getDownloadUrls(
             transferId,
             file.fileId,
             passwordRef.current,
             controller.signal,
           );
+          urlsExpireAtMs = Date.now() + urlTtlSeconds * 1000;
           await downloadFile({
             key,
             metadata: file.metadata,
@@ -320,9 +322,13 @@ export function useReceiveflow(transferId: string) {
             const message =
               error instanceof ApiError && error.status === 429
                 ? `Too many requests. Try again ${describeWait(retryAfterSeconds(error))}.`
-                : error instanceof ChunkDownloadError && error.status === 403
-                  ? "The download link timed out. Press Save to try again."
-                  : "The download was interrupted. Check your connection and try again.";
+                : error instanceof ChunkDownloadError &&
+                    (error.status === 0 || error.status === 403) &&
+                    Date.now() >= urlsExpireAtMs
+                  ? "This download link expired. Press Retry to get a fresh one."
+                  : error instanceof ChunkDownloadError && error.status === 403
+                    ? "The download link timed out. Press Save to try again."
+                    : "The download was interrupted. Check your connection and try again.";
             setFileState(file.fileId, { status: "failed", message });
           }
         } finally {

@@ -7,6 +7,13 @@ export class UploadHttpError extends Error {
   }
 }
 
+export class UploadLinksExpiredError extends Error {
+  constructor() {
+    super("Upload links expired");
+    this.name = "UploadLinksExpiredError";
+  }
+}
+
 export class UploadNetworkError extends Error {
   constructor() {
     super("Network error while uploading a chunk");

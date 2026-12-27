@@ -11,7 +11,13 @@ import { chunkRange, planFile } from "./plan-file";
 import { completeTransfer, createTransfer } from "../api/api-client";
 import { runWithConcurrency } from "./run-with-concurrency";
 import { putChunk } from "./put-chunk";
-import { isRetryableApiError, isRetryableUploadError } from "./upload-errors";
+import {
+  isRetryableApiError,
+  isRetryableUploadError,
+  UploadHttpError,
+  UploadLinksExpiredError,
+  UploadNetworkError,
+} from "./upload-errors";
 import { buildShareLink } from "./build-share-link";
 import { withRetry } from "./with-retry";
 
@@ -118,6 +124,8 @@ export async function uploadTransfer(
     signal,
   );
 
+  const uploadUrlsExpireAtMs = Date.now() + created.uploadUrlTtlSeconds * 1000;
+
   if (created.files.length !== prepared.length)
     throw new Error(
       "Server returned a different number of files than requested.",
@@ -154,22 +162,31 @@ export async function uploadTransfer(
       async (task, taskId) => {
         const sealed = await readAndSealChunk(key, task, chunkSize);
 
-        await withRetry(
-          async () => {
-            setLoaded(taskId, 0);
-            await putChunk(task.url, sealed, {
+        try {
+          await withRetry(
+            async () => {
+              setLoaded(taskId, 0);
+              await putChunk(task.url, sealed, {
+                signal: internal.signal,
+                onProgress: (loaded) => setLoaded(taskId, loaded),
+              });
+            },
+            {
+              attempts: CHUNK_UPLOAD_ATTEMPTS,
+              baseDelayMs: 500,
+              maxDelayMs: 8000,
+              isRetryable: isRetryableUploadError,
               signal: internal.signal,
-              onProgress: (loaded) => setLoaded(taskId, loaded),
-            });
-          },
-          {
-            attempts: CHUNK_UPLOAD_ATTEMPTS,
-            baseDelayMs: 500,
-            maxDelayMs: 8000,
-            isRetryable: isRetryableUploadError,
-            signal: internal.signal,
-          },
-        );
+            },
+          );
+        } catch (error) {
+          const linkFailure =
+            error instanceof UploadNetworkError ||
+            (error instanceof UploadHttpError && error.status === 403);
+          if (linkFailure && Date.now() >= uploadUrlsExpireAtMs)
+            throw new UploadLinksExpiredError();
+          throw error;
+        }
         setLoaded(taskId, sealed.length);
       },
     );

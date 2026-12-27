@@ -1,11 +1,15 @@
 import {
   UploadHttpError,
+  UploadLinksExpiredError,
   UploadNetworkError,
 } from "@/lib/upload/upload-errors";
 import { ApiError } from "@/lib/api/api-client";
 import { describeWait, retryAfterSeconds } from "@/lib/api/retry-after";
 
 export function describeUploadError(error: unknown): string {
+  if (error instanceof UploadLinksExpiredError) {
+    return "The upload took too long and its links expired. Please start again.";
+  }
   if (error instanceof UploadNetworkError) {
     return "The connection dropped while uploading. Check your network and try again.";
   }
