@@ -3,6 +3,7 @@ import {
   asc,
   eq,
   files,
+  inArray,
   or,
   lte,
   TransferRow,
@@ -108,7 +109,7 @@ export class DrizzleTransferRepository implements TransferRepository {
     const transferRows = await this.db
       .select()
       .from(transfers)
-      .where(lte(transfers.expiresAt, now))
+      .where(or(lte(transfers.expiresAt, now), eq(transfers.status, "expired")))
       .orderBy(asc(transfers.expiresAt))
       .limit(limit);
 
@@ -118,7 +119,10 @@ export class DrizzleTransferRepository implements TransferRepository {
       .select()
       .from(files)
       .where(
-        or(lte(transfers.expiresAt, now), eq(transfers.status, "expired")),
+        inArray(
+          files.transferId,
+          transferRows.map((row) => row.id),
+        ),
       );
 
     const filesByTransfer = new Map<string, FileRow[]>();
