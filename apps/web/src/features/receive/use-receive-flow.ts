@@ -104,7 +104,7 @@ export function useReceiveflow(transferId: string) {
         opened.files.map(async (file) => {
           let metadata: FileMetadata;
           try {
-            metadata = await decryptMetadata(key, file.encryptMetadata);
+            metadata = await decryptMetadata(key, file.encryptedMetadata);
           } catch {
             throw new KeyMismatchError();
           }

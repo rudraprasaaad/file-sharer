@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const isoDate = z.iso.datetime().transform((iso) => new Date(iso));
 const httpUrl = z.url({
-  protocol: /^https?$^/,
+  protocol: /^https?$/,
 });
 
 export const createTransferResponseSchema = z.object({
@@ -31,7 +31,7 @@ export const openTransferResponseSchema = z.object({
   files: z.array(
     z.object({
       fileId: z.string().min(1),
-      encryptMetadata: z.string().min(1),
+      encryptedMetadata: z.string().min(1),
       sizeBytes: z.number().int().nonnegative(),
       chunkCount: z.number().int().positive(),
     }),
