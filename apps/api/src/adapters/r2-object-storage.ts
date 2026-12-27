@@ -76,6 +76,7 @@ export class R2ObjectStorage
           new GetObjectCommand({
             Bucket: this.bucketName,
             Key: key,
+            ResponseContentType: "application/octet-stream",
           }),
           {
             expiresIn: expiresInSeconds,

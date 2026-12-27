@@ -8,6 +8,7 @@ const httpUrl = z.url({
 export const createTransferResponseSchema = z.object({
   transferId: z.string().min(1),
   expiresAt: isoDate,
+  uploadUrlTtlSeconds: z.number().int().positive(),
   files: z.array(
     z.object({
       fileId: z.string().min(1),
@@ -41,6 +42,7 @@ export const openTransferResponseSchema = z.object({
 export const downloadUrlsResponseSchema = z.object({
   fileId: z.string().min(1),
   downloadUrls: z.array(httpUrl),
+  urlTtlSeconds: z.number().int().positive(),
 });
 
 export type CreateTransferResponse = z.infer<

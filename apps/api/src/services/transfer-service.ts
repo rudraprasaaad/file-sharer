@@ -42,6 +42,7 @@ export interface TransferServiceDependencies {
 export interface CreateTransferResult {
   readonly transferId: string;
   readonly expiresAt: Date;
+  readonly uploadUrlTtlSeconds: number;
   readonly files: readonly {
     readonly fileId: string;
     readonly uploadUrls: readonly string[];
@@ -147,6 +148,7 @@ export class TransferService {
     return {
       transferId,
       expiresAt,
+      uploadUrlTtlSeconds: uploadTtlSeconds,
       files: signedFiles,
     };
   }
@@ -287,6 +289,7 @@ export class TransferService {
   ): Promise<{
     fileId: string;
     downloadUrls: string[];
+    urlTtlSeconds: number;
   }> {
     const now = this.clock.now();
     const transfer = await this.loadDownloadable(transferId, now);
@@ -320,6 +323,7 @@ export class TransferService {
     return {
       fileId: file.id,
       downloadUrls,
+      urlTtlSeconds: ttlSeconds,
     };
   }
 
