@@ -1,5 +1,14 @@
 import { Transfer } from "../domain/transfer";
 
+export type PasswordReservation =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly lockedUntil: Date };
+
+export interface CleanupCandidate {
+  readonly transfer: Transfer;
+  readonly cleanupAttempts: number;
+}
+
 export interface TransferRepository {
   save(transfer: Transfer): Promise<void>;
 
@@ -13,5 +22,16 @@ export interface TransferRepository {
 
   expireStalePending(createdBefore: Date): Promise<number>;
 
-  findExpired(now: Date, limit: number): Promise<Transfer[]>;
+  findExpired(now: Date, limit: number): Promise<CleanupCandidate[]>;
+
+  recordCleanupFailure(id: string, nextAttemptAt: Date): Promise<void>;
+
+  reservePasswordAttempt(input: {
+    id: string;
+    now: Date;
+    maxAttempts: number;
+    lockUntil: Date;
+  }): Promise<PasswordReservation>;
+
+  resetPasswordAttempts(id: string): Promise<void>;
 }

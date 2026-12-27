@@ -29,8 +29,15 @@ export const transfers = pgTable(
     expiresAt: timestamp("expires_at", {
       withTimezone: true,
     }).notNull(),
+    cleanupAttempts: integer("cleanup_attempts").notNull().default(0),
+    nextCleanupAt: timestamp("next_cleanup_at", { withTimezone: true }),
+
+    passwordAttempts: integer("password_attempts").notNull().default(0),
+    passwordLockedUntil: timestamp("password_locked_until", {
+      withTimezone: true,
+    }),
   },
-  (table) => [index("transfers_status_expires_at_idx").on(table.expiresAt)],
+  (table) => [index("transfers_expires_at_idx").on(table.expiresAt)],
 );
 
 export type TransferRow = typeof transfers.$inferSelect;

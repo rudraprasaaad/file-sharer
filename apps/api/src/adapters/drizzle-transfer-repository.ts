@@ -4,14 +4,20 @@ import {
   eq,
   files,
   inArray,
+  isNull,
   or,
   lte,
+  sql,
   TransferRow,
   transfers,
   type Database,
   type FileRow,
 } from "@file-sharer/db";
-import { TransferRepository } from "../interfaces/transfer-repository";
+import {
+  CleanupCandidate,
+  PasswordReservation,
+  TransferRepository,
+} from "../interfaces/transfer-repository";
 import { Transfer } from "../domain/transfer";
 
 export class DrizzleTransferRepository implements TransferRepository {
@@ -105,11 +111,16 @@ export class DrizzleTransferRepository implements TransferRepository {
     return updated.length;
   }
 
-  async findExpired(now: Date, limit: number): Promise<Transfer[]> {
+  async findExpired(now: Date, limit: number): Promise<CleanupCandidate[]> {
     const transferRows = await this.db
       .select()
       .from(transfers)
-      .where(or(lte(transfers.expiresAt, now), eq(transfers.status, "expired")))
+      .where(
+        and(
+          or(lte(transfers.expiresAt, now), eq(transfers.status, "expired")),
+          or(isNull(transfers.nextCleanupAt), lte(transfers.nextCleanupAt, now)),
+        ),
+      )
       .orderBy(asc(transfers.expiresAt))
       .limit(limit);
 
@@ -132,9 +143,67 @@ export class DrizzleTransferRepository implements TransferRepository {
       else filesByTransfer.set(fileRow.transferId, [fileRow]);
     }
 
-    return transferRows.map((row) =>
-      toTransfer(row, filesByTransfer.get(row.id) ?? []),
-    );
+    return transferRows.map((row) => ({
+      transfer: toTransfer(row, filesByTransfer.get(row.id) ?? []),
+      cleanupAttempts: row.cleanupAttempts,
+    }));
+  }
+
+  async recordCleanupFailure(id: string, nextAttemptAt: Date): Promise<void> {
+    await this.db
+      .update(transfers)
+      .set({
+        cleanupAttempts: sql`${transfers.cleanupAttempts} + 1`,
+        nextCleanupAt: nextAttemptAt,
+      })
+      .where(eq(transfers.id, id));
+  }
+
+  async reservePasswordAttempt({
+    id,
+    now,
+    maxAttempts,
+    lockUntil,
+  }: {
+    id: string;
+    now: Date;
+    maxAttempts: number;
+    lockUntil: Date;
+  }): Promise<PasswordReservation> {
+    const reachesLimit = sql`${transfers.passwordAttempts} + 1 >= ${maxAttempts}::int`;
+
+    const updated = await this.db
+      .update(transfers)
+      .set({
+        passwordAttempts: sql`CASE WHEN ${reachesLimit} THEN 0 ELSE ${transfers.passwordAttempts} + 1 END`,
+        passwordLockedUntil: sql`CASE WHEN ${reachesLimit} THEN ${lockUntil}::timestamptz ELSE ${transfers.passwordLockedUntil} END`,
+      })
+      .where(
+        and(
+          eq(transfers.id, id),
+          or(
+            isNull(transfers.passwordLockedUntil),
+            lte(transfers.passwordLockedUntil, now),
+          ),
+        ),
+      )
+      .returning({ id: transfers.id });
+
+    if (updated.length > 0) return { ok: true };
+
+    const [row] = await this.db
+      .select({ lockedUntil: transfers.passwordLockedUntil })
+      .from(transfers)
+      .where(eq(transfers.id, id));
+
+    return { ok: false, lockedUntil: row?.lockedUntil ?? now };
+  }
+
+  async resetPasswordAttempts(id: string): Promise<void> {
+    await this.db
+      .update(transfers)
+      .set({ passwordAttempts: 0 })
+      .where(eq(transfers.id, id));
   }
 
   async delete(id: string): Promise<void> {

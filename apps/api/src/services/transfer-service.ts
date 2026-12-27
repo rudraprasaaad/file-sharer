@@ -9,6 +9,7 @@ import { chunkKey, chunkKeys, filePrefix } from "../domain/chunk-key";
 import {
   FileNotFoundError,
   InvalidPasswordError,
+  PasswordLockedError,
   TransferExpiredError,
   TransferNotFoundError,
   TransferStateConflictError,
@@ -23,6 +24,9 @@ import { Logger } from "../interfaces/logger";
 import { UPLOAD_URL_TTL_SECONDS } from "../domain/upload-policy";
 
 const DOWNLOAD_URL_TTL_SECONDS = 60 * 60;
+
+const PASSWORD_ATTEMPTS_PER_WINDOW = 10;
+const PASSWORD_LOCK_SECONDS = 15 * 60;
 
 export interface TransferServiceDependencies {
   readonly repository: TransferRepository;
@@ -258,7 +262,7 @@ export class TransferService {
     password: string | undefined,
   ): Promise<OpenTransferResult> {
     const transfer = await this.loadDownloadable(transferId);
-    await this.assertPasswordAccepted(transfer, password);
+    await this.checkPassword(transfer, password);
 
     this.logger.info("Transfer opened", {
       transferId,
@@ -287,7 +291,7 @@ export class TransferService {
     const now = this.clock.now();
     const transfer = await this.loadDownloadable(transferId, now);
 
-    await this.assertPasswordAccepted(transfer, password);
+    await this.checkPassword(transfer, password);
 
     const file = transfer.files.find((candidate) => candidate.id === fileId);
     if (file === undefined) throw new FileNotFoundError(fileId);
@@ -336,18 +340,34 @@ export class TransferService {
     return transfer;
   }
 
-  private async assertPasswordAccepted(
+  private async checkPassword(
     transfer: Transfer,
     password: string | undefined,
   ): Promise<void> {
     if (transfer.passwordHash === null) return;
+    if (!password) throw new InvalidPasswordError();
 
-    if (password === undefined) throw new InvalidPasswordError();
+    const now = this.clock.now();
+    const reservation = await this.repository.reservePasswordAttempt({
+      id: transfer.id,
+      now,
+      maxAttempts: PASSWORD_ATTEMPTS_PER_WINDOW,
+      lockUntil: new Date(now.getTime() + PASSWORD_LOCK_SECONDS * 1000),
+    });
 
-    const matches = await this.passwordHasher.verify(
+    if (!reservation.ok) {
+      const seconds = Math.ceil(
+        (reservation.lockedUntil.getTime() - now.getTime()) / 1000,
+      );
+      throw new PasswordLockedError(Math.max(1, seconds));
+    }
+
+    const valid = await this.passwordHasher.verify(
       password,
       transfer.passwordHash,
     );
-    if (!matches) throw new InvalidPasswordError();
+    if (!valid) throw new InvalidPasswordError();
+
+    await this.repository.resetPasswordAttempts(transfer.id);
   }
 }

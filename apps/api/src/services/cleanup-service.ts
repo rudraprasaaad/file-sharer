@@ -21,6 +21,15 @@ export interface CleanupSummary {
 
 const BATCH_SIZE = 50;
 
+const RETRY_BASE_MS = 5 * 60 * 1000;
+const RETRY_CAP_MS = 24 * 60 * 60 * 1000;
+
+const ALERT_AFTER_ATTEMPTS = 5;
+
+function retryDelayMs(attempt: number): number {
+  return Math.min(RETRY_CAP_MS, RETRY_BASE_MS * 2 ** (attempt - 1));
+}
+
 export class CleanupService {
   private readonly repository: TransferRepository;
   private readonly objectDeleter: ObjectDeleter;
@@ -61,7 +70,7 @@ export class CleanupService {
 
       let deletedInBatch = 0;
 
-      for (const transfer of batch) {
+      for (const { transfer, cleanupAttempts } of batch) {
         if (shouldStop()) break;
 
         try {
@@ -70,14 +79,7 @@ export class CleanupService {
           deletedInBatch += 1;
         } catch (error) {
           failed += 1;
-          this.logger.error("Failed to clean transfer", {
-            transferId: transfer.id,
-            err: error,
-            failedKeySample:
-              error instanceof ObjectDeletionError
-                ? error.failedKeys.slice(0, 5)
-                : undefined,
-          });
+          await this.recordFailure(transfer, cleanupAttempts + 1, error);
         }
       }
 
@@ -97,6 +99,42 @@ export class CleanupService {
       this.logger.debug("Cleanup run found nothing to do");
     }
     return summary;
+  }
+
+  private async recordFailure(
+    transfer: Transfer,
+    attempt: number,
+    error: unknown,
+  ): Promise<void> {
+    const nextAttemptAt = new Date(
+      this.clock.now().getTime() + retryDelayMs(attempt),
+    );
+
+    const details = {
+      transferId: transfer.id,
+      attempt,
+      nextAttemptAt,
+      err: error,
+      failedKeySample:
+        error instanceof ObjectDeletionError
+          ? error.failedKeys.slice(0, 5)
+          : undefined,
+    };
+
+    if (attempt >= ALERT_AFTER_ATTEMPTS) {
+      this.logger.error("Transfer keeps failing to clean; needs attention", details);
+    } else {
+      this.logger.warn("Failed to clean transfer; will retry", details);
+    }
+
+    try {
+      await this.repository.recordCleanupFailure(transfer.id, nextAttemptAt);
+    } catch (recordError) {
+      this.logger.error("Could not record cleanup failure", {
+        transferId: transfer.id,
+        err: recordError,
+      });
+    }
   }
 
   private async cleanTransfer(transfer: Transfer): Promise<void> {
