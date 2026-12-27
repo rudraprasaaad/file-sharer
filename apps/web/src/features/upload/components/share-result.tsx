@@ -83,7 +83,7 @@ export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
         </span>
         <Button
           variant="ink"
-          onClick={copy}
+          onClick={() => void copy()}
           className="h-10 min-w-24 rounded-lg text-sm"
         >
           <span key={copied ? "copied" : "copy"} className="animate-swap">
@@ -92,13 +92,13 @@ export function ShareResult({ result, files, onSendMore }: ShareResultProps) {
         </Button>
       </div>
       {canShare && (
-        <Button variant="outline" onClick={share}>
+        <Button variant="outline" onClick={() => void share()}>
           Share...
         </Button>
       )}
 
       <p className="text-muted text-[13px] leading-relaxed">
-        The highlighted part is the key. We never see it, so a lost link can't
+        The highlighted part is the key. We never see it, so a lost link can’t
         be recovered, by anyone.
       </p>
 

@@ -31,4 +31,19 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // These files render JSX to a PNG on the server (next/og ImageResponse / Satori),
+    // never to the browser, so the CSP never sees them. Satori requires inline
+    // `style` and plain <img>; next/image does not work there.
+    files: [
+      "src/app/**/icon.tsx",
+      "src/app/**/apple-icon.tsx",
+      "src/app/**/opengraph-image.tsx",
+      "src/app/**/twitter-image.tsx",
+    ],
+    rules: {
+      "react/forbid-dom-props": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
 ]);

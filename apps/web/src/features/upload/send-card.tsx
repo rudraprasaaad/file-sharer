@@ -35,7 +35,7 @@ export function SendCard() {
             <RefusedNotice refused={state.refused} />
             <TransferTotal files={state.files} />
             <SendOptions
-              onSubmit={start}
+              onSubmit={(options) => void start(options)}
               onAddFiles={addFiles}
               canSend={!isOverTransferLimit(state.files)}
             />

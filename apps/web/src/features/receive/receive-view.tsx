@@ -40,7 +40,7 @@ export function ReceiveView({ transferId }: { transferId: string }) {
               wrong={state.wrong}
               lockedMessage={state.lockedMessage}
               checking={state.checking}
-              onSubmit={submitPassword}
+              onSubmit={(password) => void submitPassword(password)}
             />
           )}
           {state.status === "unavailable" && <UnavailableCard />}
