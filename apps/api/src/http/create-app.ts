@@ -1,7 +1,10 @@
 import { Hono } from "hono";
 import { TransferService } from "../services/transfer-service";
 import { cors } from "hono/cors";
-import { createTransferRoutes } from "./transfer-routes";
+import {
+  createTransferRoutes,
+  type TransferRouteLimits,
+} from "./transfer-routes";
 import { AppEnv } from "./app-env";
 import { Logger } from "../interfaces/logger";
 import { requestLogger } from "./request-logger";
@@ -11,12 +14,14 @@ export interface AppOptions {
   readonly service: TransferService;
   readonly webOrigin: string;
   readonly logger: Logger;
+  readonly limits: TransferRouteLimits;
 }
 
 export function createApp({
   service,
   webOrigin,
   logger,
+  limits,
 }: AppOptions): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
@@ -39,7 +44,7 @@ export function createApp({
     }),
   );
 
-  app.route("/transfers", createTransferRoutes(service));
+  app.route("/transfers", createTransferRoutes(service, limits));
 
   app.onError(createErrorHandler(logger));
 

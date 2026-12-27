@@ -3,6 +3,8 @@ import { HTTPException } from "hono/http-exception";
 import {
   FileNotFoundError,
   InvalidPasswordError,
+  PasswordLockedError,
+  RateLimitedError,
   TransferExpiredError,
   TransferNotFoundError,
   TransferStateConflictError,
@@ -87,6 +89,30 @@ export function createErrorHandler(logger: Logger): ErrorHandler<AppEnv> {
           message: "File not found",
         },
         404,
+      );
+    }
+
+    if (error instanceof PasswordLockedError) {
+      c.header("Retry-After", String(error.retryAfterSeconds));
+      return c.json(
+        {
+          error: "password_locked",
+          message: "Too many password attempts",
+          retryAfterSeconds: error.retryAfterSeconds,
+        },
+        429,
+      );
+    }
+
+    if (error instanceof RateLimitedError) {
+      c.header("Retry-After", String(error.retryAfterSeconds));
+      return c.json(
+        {
+          error: "rate_limited",
+          message: "Too many requests",
+          retryAfterSeconds: error.retryAfterSeconds,
+        },
+        429,
       );
     }
 

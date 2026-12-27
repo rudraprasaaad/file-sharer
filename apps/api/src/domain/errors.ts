@@ -59,3 +59,17 @@ export class ObjectDeletionError extends Error {
     this.name = "ObjectDeletionError";
   }
 }
+
+export class PasswordLockedError extends Error {
+  constructor(readonly retryAfterSeconds: number) {
+    super(`Too many password attempts; retry in ${retryAfterSeconds}s`);
+    this.name = "PasswordLockedError";
+  }
+}
+
+export class RateLimitedError extends Error {
+  constructor(readonly retryAfterSeconds: number) {
+    super(`Rate limited; retry in ${retryAfterSeconds}s`);
+    this.name = "RateLimitedError";
+  }
+}

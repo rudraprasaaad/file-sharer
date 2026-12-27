@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import { TransferService } from "../services/transfer-service";
 import { bodyLimit } from "hono/body-limit";
 import {
@@ -6,15 +6,27 @@ import {
   createTransferSchema,
 } from "@file-sharer/shared";
 import { parseBody } from "./parse-body";
+import type { AppEnv } from "./app-env";
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const MAX_ACCESS_BODY_BYTES = 4 * 1024;
 
-export function createTransferRoutes(service: TransferService): Hono {
-  const routes = new Hono();
+export interface TransferRouteLimits {
+  readonly create: MiddlewareHandler<AppEnv>;
+  readonly access: MiddlewareHandler<AppEnv>;
+}
+
+export function createTransferRoutes(
+  service: TransferService,
+  limits: TransferRouteLimits,
+): Hono<AppEnv> {
+  const routes = new Hono<AppEnv>();
+
+  routes.use("/:id/*", limits.access);
 
   routes.post(
     "/",
+    limits.create,
     bodyLimit({
       maxSize: MAX_BODY_BYTES,
       onError: (c) =>

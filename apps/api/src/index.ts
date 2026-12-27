@@ -10,6 +10,8 @@ import { createApp } from "./http/create-app";
 import { PinoLogger } from "./adapters/pino-logger";
 import { CleanupService } from "./services/cleanup-service";
 import { RepeatingJob } from "./jobs/repeating-job";
+import { FixedWindowLimiter, rateLimit } from "./http/rate-limit";
+import { createClientIpResolver } from "./http/client-ip";
 
 const env = loadEnv();
 
@@ -52,10 +54,25 @@ const cleanupService = new CleanupService({
   }),
 });
 
+const clientIp = createClientIpResolver(env.CLIENT_IP_HEADER);
+
+const createLimiter = new FixedWindowLimiter({
+  limit: 20,
+  windowMs: 60 * 60 * 1000,
+});
+const accessLimiter = new FixedWindowLimiter({
+  limit: 120,
+  windowMs: 60 * 1000,
+});
+
 const app = createApp({
   service: transferService,
   webOrigin: env.WEB_ORIGIN,
   logger,
+  limits: {
+    create: rateLimit(createLimiter, clientIp),
+    access: rateLimit(accessLimiter, clientIp),
+  },
 });
 
 const server = Bun.serve({

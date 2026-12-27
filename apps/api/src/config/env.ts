@@ -13,6 +13,7 @@ const envSchema = z.object({
     .default("development"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   CLEANUP_INTERVAL_SECONDS: z.coerce.number().int().positive().default(300),
+  CLIENT_IP_HEADER: z.string().min(1).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
