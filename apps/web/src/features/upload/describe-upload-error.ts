@@ -6,7 +6,7 @@ import { ApiError } from "@/lib/api/api-client";
 
 export function describeUploadError(error: unknown): string {
   if (error instanceof UploadNetworkError) {
-    return "THe connection dropped while uploading. Check your network and try again.";
+    return "The connection dropped while uploading. Check your network and try again.";
   }
   if (error instanceof UploadHttpError && error.status === 403) {
     return "The upload took too long and its upload links expired. Please start again.";
