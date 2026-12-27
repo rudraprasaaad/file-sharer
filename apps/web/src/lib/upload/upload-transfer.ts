@@ -11,7 +11,7 @@ import { chunkRange, planFile } from "./plan-file";
 import { completeTransfer, createTransfer } from "../api/api-client";
 import { runWithConcurrency } from "./run-with-concurrency";
 import { putChunk } from "./put-chunk";
-import { isRetryableUploadError } from "./upload-errors";
+import { isRetryableApiError, isRetryableUploadError } from "./upload-errors";
 import { buildShareLink } from "./build-share-link";
 import { withRetry } from "./with-retry";
 
@@ -179,7 +179,13 @@ export async function uploadTransfer(
   }
 
   const [completed, keyFragment] = await Promise.all([
-    completeTransfer(created.transferId, signal),
+    withRetry(() => completeTransfer(created.transferId, signal), {
+      attempts: CHUNK_UPLOAD_ATTEMPTS,
+      baseDelayMs: 500,
+      maxDelayMs: 8000,
+      isRetryable: isRetryableApiError,
+      signal,
+    }),
     exportKeyToFragment(key),
   ]);
   const origin = options.origin ?? window.location.origin;
