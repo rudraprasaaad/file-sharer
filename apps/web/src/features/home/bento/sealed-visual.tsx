@@ -14,7 +14,7 @@ const SEALED =
 const BYTES = PLAIN.map((plain, i) => ({ plain, sealed: SEALED[i] }));
 
 const CELL =
-  "relative flex h-[30px] items-center justify-center overflow-hidden rounded-md font-mono text-[10px]";
+  "relative flex h-7.5 items-center justify-center overflow-hidden rounded-md font-mono text-[10px]";
 
 export function SealedVisual() {
   return (

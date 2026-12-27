@@ -12,7 +12,7 @@ const KEY_SEGMENTS = [
   { text: "8pAh4MyC3gDk7BzF", className: "blur-[1.5px] opacity-55" },
   { text: "0uRe6TjS1qPn5WvO", className: "blur-[2.2px] opacity-42" },
   { text: "2lIx9EaHm4KcZ8dY", className: "blur-[3px] opacity-32" },
-  { text: "b3Ns7GfJt0Ur6Qe1", className: "blur-[4px] opacity-24" },
+  { text: "b3Ns7GfJt0Ur6Qe1", className: "blur-xs opacity-24" },
   { text: "VwL5pXo9Ai2", className: "blur-[5px] opacity-18" },
 ] as const;
 

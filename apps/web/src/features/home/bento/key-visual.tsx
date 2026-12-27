@@ -3,7 +3,7 @@ import s from "./bento.module.css";
 
 const CHIP = "rounded-[10px] px-3 py-2.5";
 const NODE =
-  "flex size-[38px] shrink-0 items-center justify-center rounded-[10px] ring-1 ring-line";
+  "flex size-9.5 shrink-0 items-center justify-center rounded-[10px] ring-1 ring-line";
 
 export function KeyVisual() {
   return (
