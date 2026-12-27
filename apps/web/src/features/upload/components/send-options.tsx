@@ -1,6 +1,6 @@
 import type { SubmitEvent } from "react";
 import { StartOptions } from "../use-send-flow";
-import { ExpiryOption } from "@file-sharer/shared";
+import { LIMITS, type ExpiryOption } from "@file-sharer/shared";
 import { DEFAULT_EXPIRY, EXPIRY_CHOICES } from "../upload-config";
 import { Button } from "@/components/ui/button";
 
@@ -47,10 +47,12 @@ export function SendOptions({ onSubmit, onAddFiles, canSend }: SendOptionsProps)
         <label className="flex flex-[1_1_160px] flex-col gap-1.5">
           Password (optional)
           <input
+            name="password"
             type="password"
             autoComplete="new-password"
             placeholder="None"
-            maxLength={128}
+            minLength={LIMITS.minPasswordLength}
+            maxLength={LIMITS.maxPasswordLength}
             className={fieldClass}
           />
         </label>
