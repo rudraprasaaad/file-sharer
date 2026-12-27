@@ -1,4 +1,5 @@
 import { createDb } from "@file-sharer/db";
+import { RATE_LIMITS } from "@file-sharer/shared";
 import { loadEnv } from "./config/env";
 import { R2ObjectStorage } from "./adapters/r2-object-storage";
 import { TransferService } from "./services/transfer-service";
@@ -56,14 +57,8 @@ const cleanupService = new CleanupService({
 
 const clientIp = createClientIpResolver(env.CLIENT_IP_HEADER);
 
-const createLimiter = new FixedWindowLimiter({
-  limit: 20,
-  windowMs: 60 * 60 * 1000,
-});
-const accessLimiter = new FixedWindowLimiter({
-  limit: 120,
-  windowMs: 60 * 1000,
-});
+const createLimiter = new FixedWindowLimiter(RATE_LIMITS.createTransfer);
+const accessLimiter = new FixedWindowLimiter(RATE_LIMITS.otherRequests);
 
 const app = createApp({
   service: transferService,

@@ -1,4 +1,10 @@
-import { CreateTransferInput, EXPIRY_SECONDS } from "@file-sharer/shared";
+import {
+  CreateTransferInput,
+  EXPIRY_SECONDS,
+  PASSWORD_ATTEMPTS_PER_WINDOW,
+  PASSWORD_LOCK_SECONDS,
+  UPLOAD_URL_TTL_SECONDS,
+} from "@file-sharer/shared";
 import { Clock } from "../interfaces/clock";
 import { IdGenerator } from "../interfaces/id-generator";
 import { PasswordHasher } from "../interfaces/password-hasher";
@@ -21,12 +27,8 @@ import { ObjectInspector } from "../interfaces/object-inspector";
 import { expectedChunkSizes } from "../domain/expected-chunk-sizes";
 import { DownloadUrlSigner } from "../interfaces/download-url-signer";
 import { Logger } from "../interfaces/logger";
-import { UPLOAD_URL_TTL_SECONDS } from "../domain/upload-policy";
 
 const DOWNLOAD_URL_TTL_SECONDS = 60 * 60;
-
-const PASSWORD_ATTEMPTS_PER_WINDOW = 10;
-const PASSWORD_LOCK_SECONDS = 15 * 60;
 
 export interface TransferServiceDependencies {
   readonly repository: TransferRepository;
