@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@file-sharer/shared"],
   poweredByHeader: false,
   typedRoutes: true,
+  agentRules: false,
 
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
