@@ -1,4 +1,6 @@
 import { cn } from "@/lib/cn";
+import { formatBytes } from "@/lib/format-bytes";
+import { LIMITS } from "@file-sharer/shared";
 import { useState, type DragEvent } from "react";
 
 interface DropZoneProps {
@@ -8,7 +10,7 @@ interface DropZoneProps {
 export function DropZone({ onFiles }: DropZoneProps) {
   const [isDragging, setIsDragging] = useState(false);
 
-  const handlDragLeave = (event: DragEvent<HTMLLabelElement>) => {
+  const handleDragLeave = (event: DragEvent<HTMLLabelElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null))
       setIsDragging(false);
   };
@@ -19,7 +21,7 @@ export function DropZone({ onFiles }: DropZoneProps) {
         event.preventDefault();
         setIsDragging(true);
       }}
-      onDragLeave={handlDragLeave}
+      onDragLeave={handleDragLeave}
       onDrop={(event) => {
         event.preventDefault();
         setIsDragging(false);
@@ -61,7 +63,8 @@ export function DropZone({ onFiles }: DropZoneProps) {
         <span className="underline underline-offset-2">browse</span>
       </span>
       <span className="text-muted text-[13px]">
-        Up to [MAX SIZE] · encrypted before upload
+        {formatBytes(LIMITS.maxFileBytes)} per file ·{" "}
+        {formatBytes(LIMITS.maxTransferBytes)} total · encrypted before upload
       </span>
     </label>
   );

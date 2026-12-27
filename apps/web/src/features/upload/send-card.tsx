@@ -6,6 +6,9 @@ import { FileList } from "./components/file-list";
 import { SendOptions } from "./components/send-options";
 import { ShareResult } from "./components/share-result";
 import { UploadProgress } from "./components/upload-progress";
+import { RefusedNotice } from "./components/refused-notice";
+import { TransferTotal } from "./components/transfer-total";
+import { isOverTransferLimit } from "./check-limits";
 import { useSendFlow } from "./use-send-flow";
 
 export function SendCard() {
@@ -19,12 +22,23 @@ export function SendCard() {
       className="bg-surface shadow-card ring-line flex min-h-[300px] flex-1 scroll-mt-6 flex-col rounded-[20px] p-2 ring-1"
     >
       <div key={state.status} className="animate-swap flex flex-1 flex-col">
-        {state.status === "idle" && <DropZone onFiles={addFiles} />}
+        {state.status === "idle" && (
+          <>
+            <DropZone onFiles={addFiles} />
+            <RefusedNotice refused={state.refused} />
+          </>
+        )}
 
         {state.status === "ready" && (
           <>
             <FileList files={state.files} onRemove={removeFile} />
-            <SendOptions onSubmit={start} onAddFiles={addFiles} />
+            <RefusedNotice refused={state.refused} />
+            <TransferTotal files={state.files} />
+            <SendOptions
+              onSubmit={start}
+              onAddFiles={addFiles}
+              canSend={!isOverTransferLimit(state.files)}
+            />
           </>
         )}
 

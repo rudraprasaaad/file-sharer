@@ -1,6 +1,6 @@
-import { ExpiryOption } from "@file-sharer/shared";
+import { LIMITS, type ExpiryOption } from "@file-sharer/shared";
 
-export const UPLOAD_CHUNK_SIZE = 8 * 1024 * 1024;
+export const UPLOAD_CHUNK_SIZE = LIMITS.defaultChunkBytes;
 
 export const EXPIRY_CHOICES = [
   {

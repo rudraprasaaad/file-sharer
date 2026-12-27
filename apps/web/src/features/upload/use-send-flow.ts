@@ -7,13 +7,20 @@ import {
 import { isAbortError } from "@/lib/upload/upload-errors";
 import { describeUploadError } from "./describe-upload-error";
 import { UPLOAD_CHUNK_SIZE } from "./upload-config";
+import {
+  acceptFiles,
+  isOverTransferLimit,
+  type RefusedFile,
+} from "./check-limits";
 
 export type SendState =
-  | { status: "idle" }
-  | { status: "ready"; files: File[] }
+  | { status: "idle"; refused: readonly RefusedFile[] }
+  | { status: "ready"; files: File[]; refused: readonly RefusedFile[] }
   | { status: "uploading"; files: File[] }
   | { status: "done"; files: File[]; result: UploadResult }
   | { status: "failed"; files: File[]; message: string };
+
+const NONE: readonly RefusedFile[] = [];
 
 type Action =
   | { type: "add"; files: File[] }
@@ -29,19 +36,25 @@ function reducer(state: SendState, action: Action): SendState {
   switch (action.type) {
     case "add": {
       if (action.files.length === 0) return state;
-      if (state.status === "idle")
-        return { status: "ready", files: action.files };
-      if (state.status === "ready")
-        return { status: "ready", files: [...state.files, ...action.files] };
-      return state;
+      if (state.status !== "idle" && state.status !== "ready") return state;
+
+      const current = state.status === "ready" ? state.files : [];
+      const { accepted, refused } = acceptFiles(current, action.files);
+      const files = [...current, ...accepted];
+
+      return files.length > 0
+        ? { status: "ready", files, refused }
+        : { status: "idle", refused };
     }
     case "remove": {
       if (state.status !== "ready") return state;
       const files = state.files.filter((_, i) => i !== action.index);
-      return files.length > 0 ? { status: "ready", files } : { status: "idle" };
+      return files.length > 0
+        ? { status: "ready", files, refused: NONE }
+        : { status: "idle", refused: NONE };
     }
     case "start":
-      return state.status === "ready"
+      return state.status === "ready" && !isOverTransferLimit(state.files)
         ? { status: "uploading", files: state.files }
         : state;
     case "succeed":
@@ -54,14 +67,14 @@ function reducer(state: SendState, action: Action): SendState {
         : state;
     case "cancelled":
       return state.status === "uploading"
-        ? { status: "ready", files: state.files }
+        ? { status: "ready", files: state.files, refused: NONE }
         : state;
     case "retry":
       return state.status === "failed"
-        ? { status: "ready", files: state.files }
+        ? { status: "ready", files: state.files, refused: NONE }
         : state;
     case "reset":
-      return { status: "idle" };
+      return { status: "idle", refused: NONE };
   }
 }
 
@@ -73,6 +86,7 @@ export interface StartOptions {
 export function useSendFlow() {
   const [state, dispatch] = useReducer(reducer, {
     status: "idle",
+    refused: NONE,
   });
 
   const [progress, setProgress] = useState(0);
@@ -106,7 +120,7 @@ export function useSendFlow() {
 
   const start = useCallback(
     async ({ expiry, password }: StartOptions) => {
-      if (state.status !== "ready") return;
+      if (state.status !== "ready" || isOverTransferLimit(state.files)) return;
 
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -125,7 +139,7 @@ export function useSendFlow() {
           signal: controller.signal,
           onProgress: ({ uploadedBytes, totalBytes }) => {
             const percent =
-              totalBytes === 0 ? 100 : Math.floor(uploadedBytes / totalBytes);
+              totalBytes === 0 ? 100 : Math.floor((uploadedBytes / totalBytes) * 100);
             if (percent === lastPercentRef.current) return;
             lastPercentRef.current = percent;
             setProgress(percent / 100);
