@@ -86,9 +86,3 @@ function openMemoryTarget(fileName: string): Promise<SaveTarget> {
     },
   });
 }
-
-export const MEMORY_SAVE_WARNING_BYTES = 1024 * 1024 * 1024; // 1 GiB
-
-export function savesToMemory(): boolean {
-  return !canStreamToDisk();
-}

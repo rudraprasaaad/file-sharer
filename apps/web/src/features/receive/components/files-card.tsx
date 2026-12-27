@@ -2,10 +2,6 @@ import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { formatBytes } from "@/lib/format-bytes";
 import { formatTimeLeft } from "@/lib/format-time";
-import {
-  MEMORY_SAVE_WARNING_BYTES,
-  savesToMemory,
-} from "@/lib/download/save-target";
 import type { FileState, ReceivedFile } from "../use-receive-flow";
 import { useNow } from "../use-now";
 
@@ -34,9 +30,6 @@ export function FilesCard({
     (state) => state.status === "working",
   );
   const total = files.reduce((sum, file) => sum + file.metadata.size, 0);
-  // Only reached in the browser (the key is in the fragment), so reading
-  // browser capabilities during render can't cause a hydration mismatch.
-  const memoryOnly = savesToMemory();
 
   return (
     <section className="animate-swap bg-surface shadow-card ring-line flex flex-col rounded-[20px] p-2 ring-1">
@@ -129,14 +122,6 @@ export function FilesCard({
                   {state.message}
                 </p>
               )}
-              {state.status === "idle" &&
-                memoryOnly &&
-                size > MEMORY_SAVE_WARNING_BYTES && (
-                  <p className="text-muted pl-13 text-xs leading-relaxed">
-                    Large file: this browser keeps it in memory while
-                    decrypting. Chrome or Edge can save straight to disk.
-                  </p>
-                )}
             </li>
           );
         })}
