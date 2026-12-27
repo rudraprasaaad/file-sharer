@@ -14,6 +14,7 @@ export function proxy(request: NextRequest) {
   });
 
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response = NextResponse.next({
@@ -21,6 +22,8 @@ export function proxy(request: NextRequest) {
       headers: requestHeaders,
     },
   });
+
+  response.headers.set("Content-Security-Policy", csp);
 
   return response;
 }

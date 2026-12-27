@@ -6,7 +6,7 @@ interface CspOptions {
 
 export function buildCsp({ nonce, isDev, connectOrigins }: CspOptions): string {
   const directives: Record<string, readonly string[]> = {
-    "default-src": ["'src'"],
+    "default-src": ["'self'"],
     "script-src": [
       "'self'",
       `'nonce-${nonce}'`,
