@@ -1,9 +1,9 @@
 import { buttonClassName } from "@/components/ui/button-variants";
+import { STATUS_CARD_CLASS, StatusCard } from "@/components/ui/status-card";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
 
-const CARD =
-  "flex flex-col gap-5 rounded-[20px] bg-surface p-7 ring-1 ring-line";
+const CARD = STATUS_CARD_CLASS;
 
 export function OpeningCard() {
   return (
@@ -32,31 +32,18 @@ export function OpeningCard() {
 
 export function UnavailableCard() {
   return (
-    <section className={cn(CARD, "animate-swap items-center text-center")}>
-      <svg
-        aria-hidden
-        viewBox="0 0 96 96"
-        className="stroke-placeholder size-24 fill-none"
-        strokeWidth={7}
-      >
-        <circle cx="48" cy="48" r="38" />
-      </svg>
-      <div className="max-w-95 flex flex-col gap-2">
-        <h1 className="text-[22px] font-bold tracking-[-0.03em]">
-          This link isn’t available
-        </h1>
-        <p className="text-muted text-[15px] leading-relaxed">
-          It has expired, or it never existed. Expired files are deleted for
-          good, so ask the sender for a new link.
-        </p>
-      </div>
-      <Link
-        href="/"
-        className={buttonClassName({ variant: "ink", size: "lg" })}
-      >
-        Send your own files
-      </Link>
-    </section>
+    <StatusCard
+      title="This link isn’t available"
+      description="It has expired, or it never existed. Expired files are deleted for good, so ask the sender for a new link."
+      actions={
+        <Link
+          href="/"
+          className={buttonClassName({ variant: "ink", size: "lg" })}
+        >
+          Send your own files
+        </Link>
+      }
+    />
   );
 }
 
