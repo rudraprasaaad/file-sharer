@@ -62,7 +62,7 @@ export function UnavailableCard({ leftoverName }: { leftoverName?: string }) {
   return (
     <StatusCard
       title="This link isn’t available"
-      description="It has expired, or it never existed. Expired files are deleted for good, so ask the sender for a new link."
+      description="It expired, was removed, or never existed. Ask the sender for a new link."
       actions={
         <Link
           href="/"

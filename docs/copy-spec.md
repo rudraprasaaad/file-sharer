@@ -114,6 +114,11 @@ Replace `decrypting chunk {n} of {total}` with one row, space-between:
 - `Unlocked`: `In this tab (AES-256-GCM)` (was "Encryption: AES-256-GCM, in this tab")
 - `Key`: `In the link. Never sent to us.`
 - Others unchanged.
+- Below the facts, plain muted text with no icon or box: `We can’t see these files, so we can’t check them for anything harmful. Only open files from people you trust.`
+
+### Link not available
+- Title: `This link isn’t available`
+- Text: `It expired, was removed, or never existed. Ask the sender for a new link.`
 
 ### Bottom line
 `Anyone with this link can open these files. ` + link `How we protect them` → `/security`

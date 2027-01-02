@@ -26,18 +26,7 @@ export function TransferFacts({
           </div>
         ))}
       </dl>
-      <p className="bg-canvas mt-1 flex gap-2.5 rounded-xl px-3.5 py-3 text-[13px] leading-relaxed">
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden
-          className="stroke-ink mt-px size-4 shrink-0 fill-none"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z" />
-          <path d="M12 8v4M12 16h.01" />
-        </svg>
+      <p className="text-muted mt-1 text-[13px] leading-normal">
         We can’t see these files, so we can’t check them for anything harmful.
         Only open files from people you trust.
       </p>
