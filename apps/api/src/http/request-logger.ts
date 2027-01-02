@@ -1,4 +1,5 @@
 import { MiddlewareHandler } from "hono";
+import { StorageFullError } from "../domain/errors";
 import { Logger } from "../interfaces/logger";
 import { AppEnv } from "./app-env";
 
@@ -23,7 +24,9 @@ export function requestLogger(logger: Logger): MiddlewareHandler<AppEnv> {
       durationMs,
     };
 
-    if (status >= 500) {
+    const expectedRefusal = c.error instanceof StorageFullError;
+
+    if (status >= 500 && !expectedRefusal) {
       logger.error("Request failed", fields);
     } else if (status >= 400) {
       logger.warn("Request rejected", fields);
