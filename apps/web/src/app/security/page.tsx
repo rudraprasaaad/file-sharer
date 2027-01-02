@@ -218,9 +218,9 @@ const sections: readonly DocSection[] = [
           in memory before saving. Chrome and Edge write straight to disk.
         </li>
         <li>
-          <strong>Very slow connections:</strong> upload links last at most{" "}
-          {UPLOAD_URL_TTL_SECONDS / 3600} hours, or the transfer’s lifetime if
-          that’s shorter. An upload that takes longer has to start again.
+          <strong>Very slow connections:</strong> upload links last{" "}
+          {UPLOAD_URL_TTL_SECONDS / 60} minutes. An upload that takes longer has
+          to start again.
         </li>
       </ul>
     ),

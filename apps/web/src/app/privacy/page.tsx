@@ -45,8 +45,8 @@ const sections: readonly DocSection[] = [
           automatically after 8 days at most.
         </p>
         <p>
-          An upload that’s started but never finished is deleted about 6 hours
-          later.
+          An upload that’s started but never finished is deleted within about an
+          hour and a half.
         </p>
       </>
     ),

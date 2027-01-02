@@ -6,4 +6,4 @@ export const RATE_LIMITS = {
 export const PASSWORD_ATTEMPTS_PER_WINDOW = 10;
 export const PASSWORD_LOCK_SECONDS = 15 * 60;
 
-export const UPLOAD_URL_TTL_SECONDS = 6 * 60 * 60;
+export const UPLOAD_URL_TTL_SECONDS = 60 * 60;

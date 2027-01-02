@@ -173,7 +173,7 @@ It’s stored only as an Argon2id hash. Each transfer allows 10 attempts every 1
 - **Password lockout can be abused.** Someone who has the link can keep a transfer locked by guessing wrong on purpose, and the real recipient has to wait. Fixing this would need accounts or CAPTCHAs, which go against what Fragment is.
 - **Expiry counts from when you start sending,** not from when the upload finishes.
 - **Large downloads in Firefox and Safari** are assembled in memory before saving. Chrome and Edge write straight to disk.
-- **Very slow connections:** upload links last at most 6 hours, or the transfer’s lifetime if that’s shorter. An upload that takes longer has to start again.
+- **Very slow connections:** upload links last 60 minutes. An upload that takes longer has to start again.
 
 ### Limits  (id: `limits`)
 Table, header row: `Limit` | `Value`. Values MUST come from `LIMITS` / `EXPIRY_OPTIONS` and the rate-limit constants, not typed in:
@@ -217,7 +217,7 @@ For each transfer, until it expires:
 
 When a transfer expires, its files are deleted automatically, usually within about 5 minutes. Its records are deleted at the same time, or within about 20 minutes if the transfer lasted 1 hour. If a deletion fails it’s retried, and any file left in storage is removed automatically after 8 days at most.
 
-An upload that’s started but never finished is deleted about 6 hours later.
+An upload that’s started but never finished is deleted within about an hour and a half.
 
 ### IP addresses  (id: `ip`)
 To stop abuse, we count requests per IP address. Those counts live only in our server’s memory, for about an hour. They’re never written to our database, and they disappear when the server restarts.
