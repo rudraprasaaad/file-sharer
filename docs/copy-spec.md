@@ -314,7 +314,7 @@ Canonical: {origin}/.well-known/security.txt
 
 - Page shell: SiteHeader (with the default link), main, SiteFooter.
 - Main: max-width container, a wrapping row:
-  - left: "On this page" nav, about 200–240px wide, label `On this page` (12px, semibold, muted), then one link per h2 (14px, muted, 8px×12px padding, rounded). Not sticky. Stacks above the article on narrow screens.
+  - left: "On this page" nav, about 200–240px wide, label `On this page` (12px, semibold, muted), then one link per h2 (14px, muted, 8px×12px padding, rounded). Sits beside the article from 880px wide and stays 24px from the top while scrolling. A 6px accent dot slides to the current section, and its link is dark with `aria-current`. Stacks above the article on narrower screens, without the dot, and scrolls away.
   - right: article, max-width 720px, vertical stack with 18px gap.
 - Eyebrow: mono 12px, accent colour, letter-spacing .04em.
 - h1: 36–48px responsive, bold, tight tracking (match the site's display style).

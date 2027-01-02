@@ -3,6 +3,7 @@ import { Container } from "@/components/layout/container";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { cn } from "@/lib/cn";
+import { DocNav } from "./doc-nav";
 import s from "./doc-page.module.css";
 
 export interface DocSection {
@@ -31,32 +32,15 @@ export function DocPage({
     <>
       <SiteHeader />
       <main id="main">
-        <Container className="flex flex-wrap items-start gap-x-14 gap-y-8 pb-16 pt-10">
-          <nav
-            aria-labelledby="on-this-page"
-            className="flex max-w-60 flex-[1_1_200px] flex-col gap-1"
-          >
-            <h2
-              id="on-this-page"
-              className="text-muted px-3 pb-1.5 text-xs font-semibold"
-            >
-              On this page
-            </h2>
-            <ul className="flex flex-col">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className="text-muted hover:bg-placeholder hover:text-ink block rounded-lg px-3 py-2 text-sm transition-colors duration-150"
-                  >
-                    {section.navLabel ?? section.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+        <Container className="flex flex-col gap-8 pb-16 pt-10 min-[880px]:flex-row min-[880px]:items-start min-[880px]:gap-14">
+          <DocNav
+            items={sections.map(({ id, title, navLabel }) => ({
+              id,
+              label: navLabel ?? title,
+            }))}
+          />
 
-          <article className="gap-4.5 max-w-180 flex min-w-0 flex-[1_1_min(100%,480px)] flex-col">
+          <article className="gap-4.5 max-w-180 flex w-full min-w-0 flex-col">
             <p className="text-accent font-mono text-xs uppercase tracking-[0.04em]">
               {eyebrow}
             </p>
