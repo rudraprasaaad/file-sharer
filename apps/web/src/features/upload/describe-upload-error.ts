@@ -56,6 +56,8 @@ export function describeUploadError(error: unknown): string {
       return `Too many uploads from your network. Try again ${describeWait(retryAfterSeconds(error))}.`;
     if (error.status === 0)
       return "Can't reach Fragment right now. Check your connection and try again";
+    if (error.code === "storage_full")
+      return "Fragment’s storage is full right now. Please try again later.";
     if (error.status === 400 && rejectedPassword(error))
       return `That password can’t be used. Use ${LIMITS.minPasswordLength} to ${LIMITS.maxPasswordLength} characters.`;
     if (error.status === 400 || error.status === 413)

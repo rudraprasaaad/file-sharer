@@ -15,6 +15,7 @@ import {
   FileNotFoundError,
   InvalidPasswordError,
   PasswordLockedError,
+  StorageFullError,
   TransferExpiredError,
   TransferNotFoundError,
   TransferStateConflictError,
@@ -39,6 +40,7 @@ export interface TransferServiceDependencies {
   readonly clock: Clock;
   readonly ids: IdGenerator;
   readonly logger: Logger;
+  readonly storageCapBytes: number;
 }
 
 export interface CreateTransferResult {
@@ -85,6 +87,7 @@ export class TransferService {
   private readonly clock: Clock;
   private readonly ids: IdGenerator;
   private readonly logger: Logger;
+  private readonly storageCapBytes: number;
 
   constructor(deps: TransferServiceDependencies) {
     this.repository = deps.repository;
@@ -95,6 +98,7 @@ export class TransferService {
     this.clock = deps.clock;
     this.ids = deps.ids;
     this.logger = deps.logger;
+    this.storageCapBytes = deps.storageCapBytes;
   }
 
   async create(input: CreateTransferInput): Promise<CreateTransferResult> {
@@ -143,15 +147,20 @@ export class TransferService {
       }),
     );
 
-    await this.repository.save({
-      id: transferId,
-      status: "pending",
-      passwordHash,
-      chunkSize: input.chunkSize,
-      createdAt: now,
-      expiresAt,
-      files,
-    });
+    const saved = await this.repository.saveWithinCap(
+      {
+        id: transferId,
+        status: "pending",
+        passwordHash,
+        chunkSize: input.chunkSize,
+        createdAt: now,
+        expiresAt,
+        files,
+      },
+      this.storageCapBytes,
+    );
+
+    if (!saved) throw new StorageFullError();
 
     return {
       transferId,

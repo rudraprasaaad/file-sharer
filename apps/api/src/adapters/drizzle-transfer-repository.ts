@@ -20,31 +20,55 @@ import {
 } from "../interfaces/transfer-repository";
 import { Transfer } from "../domain/transfer";
 
+const STORAGE_CAP_LOCK_ID = 7_203_114_901;
+
 export class DrizzleTransferRepository implements TransferRepository {
   constructor(private readonly db: Database) {}
 
-  async save(transfer: Transfer): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await tx.insert(transfers).values({
-        id: transfer.id,
-        status: transfer.status,
-        passwordHash: transfer.passwordHash,
-        chunkSize: transfer.chunkSize,
-        createdAt: transfer.createdAt,
-        expiresAt: transfer.expiresAt,
-      });
+  async saveWithinCap(transfer: Transfer, capBytes: number): Promise<boolean> {
+    const neededBytes = transfer.files.reduce(
+      (sum, file) => sum + file.sizeBytes,
+      0,
+    );
 
-      await tx.insert(files).values(
-        transfer.files.map((file) => ({
-          id: file.id,
-          transferId: transfer.id,
-          r2Prefix: file.r2Prefix,
-          chunkCount: file.chunkCount,
-          encryptedMetadata: file.encryptedMetadata,
-          sizeBytes: file.sizeBytes,
-        })),
-      );
-    });
+    return this.db.transaction(
+      async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(${STORAGE_CAP_LOCK_ID}::bigint)`,
+        );
+
+        const [usage] = await tx
+          .select({
+            bytes: sql`coalesce(sum(${files.sizeBytes}), 0)`.mapWith(Number),
+          })
+          .from(files);
+
+        if ((usage?.bytes ?? 0) + neededBytes > capBytes) return false;
+
+        await tx.insert(transfers).values({
+          id: transfer.id,
+          status: transfer.status,
+          passwordHash: transfer.passwordHash,
+          chunkSize: transfer.chunkSize,
+          createdAt: transfer.createdAt,
+          expiresAt: transfer.expiresAt,
+        });
+
+        await tx.insert(files).values(
+          transfer.files.map((file) => ({
+            id: file.id,
+            transferId: transfer.id,
+            r2Prefix: file.r2Prefix,
+            chunkCount: file.chunkCount,
+            encryptedMetadata: file.encryptedMetadata,
+            sizeBytes: file.sizeBytes,
+          })),
+        );
+
+        return true;
+      },
+      { isolationLevel: "read committed" },
+    );
   }
 
   async findById(id: string): Promise<Transfer | null> {

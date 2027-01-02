@@ -67,6 +67,13 @@ export class PasswordLockedError extends Error {
   }
 }
 
+export class StorageFullError extends Error {
+  constructor() {
+    super("Storage cap reached");
+    this.name = "StorageFullError";
+  }
+}
+
 export class RateLimitedError extends Error {
   constructor(readonly retryAfterSeconds: number) {
     super(`Rate limited; retry in ${retryAfterSeconds}s`);

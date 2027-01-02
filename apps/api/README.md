@@ -23,6 +23,7 @@ Copy `.env.example` to `.env` in the repo root. Scripts load that file.
 | `R2_BUCKET_NAME` | – | R2 bucket name |
 | `PORT` | `4000` | Port the API listens on |
 | `WEB_ORIGIN` | `http://localhost:3000` | Allowed web app origin (CORS) |
+| `STORAGE_CAP_BYTES` | `8000000000` | Most encrypted bytes all stored transfers may use together |
 
 ## Scripts
 

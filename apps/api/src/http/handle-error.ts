@@ -6,6 +6,7 @@ import {
   PasswordLockedError,
   RateLimitedError,
   ResponseContractError,
+  StorageFullError,
   TransferExpiredError,
   TransferNotFoundError,
   TransferStateConflictError,
@@ -114,6 +115,17 @@ export function createErrorHandler(logger: Logger): ErrorHandler<AppEnv> {
           retryAfterSeconds: error.retryAfterSeconds,
         },
         429,
+      );
+    }
+
+    if (error instanceof StorageFullError) {
+      logger.warn("Storage cap reached", { requestId });
+      return c.json(
+        {
+          error: "storage_full",
+          message: "Storage is full",
+        },
+        507,
       );
     }
 

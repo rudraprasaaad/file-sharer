@@ -13,6 +13,7 @@ const envSchema = z.object({
     .default("development"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   CLEANUP_INTERVAL_SECONDS: z.coerce.number().int().positive().default(300),
+  STORAGE_CAP_BYTES: z.coerce.number().int().positive().default(8_000_000_000),
   CLIENT_IP_HEADER: z.string().trim().optional(),
 });
 

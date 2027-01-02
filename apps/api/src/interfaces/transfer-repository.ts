@@ -10,7 +10,7 @@ export interface CleanupCandidate {
 }
 
 export interface TransferRepository {
-  save(transfer: Transfer): Promise<void>;
+  saveWithinCap(transfer: Transfer, capBytes: number): Promise<boolean>;
 
   findById(id: string): Promise<Transfer | null>;
 

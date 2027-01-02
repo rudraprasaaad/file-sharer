@@ -44,6 +44,7 @@ const transferService = new TransferService({
   logger: logger.child({
     component: "transfer-service",
   }),
+  storageCapBytes: env.STORAGE_CAP_BYTES,
 });
 
 const cleanupService = new CleanupService({
