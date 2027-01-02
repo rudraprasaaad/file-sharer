@@ -288,7 +288,7 @@ export default function SecurityPage() {
       eyebrow="Security model"
       title="How Fragment protects your files"
       lead="Fragment is built so that our server never has what it would need to read your files. Here’s how, what that protects against, and where the limits are."
-      updated="27 December 2026"
+      updated="2 January 2027"
       sections={sections}
     />
   );

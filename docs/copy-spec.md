@@ -127,7 +127,7 @@ Page metadata title: `Security model`. Description: `How Fragment protects your 
 Eyebrow (mono, accent, uppercase): `SECURITY MODEL`
 h1: `How Fragment protects your files`
 Lead: `Fragment is built so that our server never has what it would need to read your files. Here’s how, what that protects against, and where the limits are.`
-Updated line (muted, small): `Last updated 27 December 2026`
+Updated line (muted, small): `Last updated 2 January 2027`
 
 Sidebar "On this page" lists every h2 below, in order, linking to its id.
 
