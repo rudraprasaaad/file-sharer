@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { ExpiryOption } from "@file-sharer/shared";
 import {
-  uploadTransfer,
+  completeUpload,
+  uploadFiles,
+  type UploadedTransfer,
   type UploadResult,
 } from "@/lib/upload/upload-transfer";
-import { isAbortError } from "@/lib/upload/upload-errors";
-import { describeUploadError } from "./describe-upload-error";
+import { isAbortError, isFinalApiError } from "@/lib/upload/upload-errors";
+import {
+  describeCompleteError,
+  describeUploadError,
+} from "./describe-upload-error";
 import { UPLOAD_CHUNK_SIZE } from "./upload-config";
 import {
   acceptFiles,
@@ -17,8 +22,14 @@ export type SendState =
   | { status: "idle"; refused: readonly RefusedFile[] }
   | { status: "ready"; files: File[]; refused: readonly RefusedFile[] }
   | { status: "uploading"; files: File[] }
+  | { status: "finishing"; files: File[] }
   | { status: "done"; files: File[]; result: UploadResult }
-  | { status: "failed"; files: File[]; message: string };
+  | {
+      status: "failed";
+      files: File[];
+      message: string;
+      uploaded: UploadedTransfer | null;
+    };
 
 const NONE: readonly RefusedFile[] = [];
 
@@ -27,7 +38,8 @@ type Action =
   | { type: "remove"; index: number }
   | { type: "start" }
   | { type: "succeed"; result: UploadResult }
-  | { type: "fail"; message: string }
+  | { type: "finish" }
+  | { type: "fail"; message: string; uploaded: UploadedTransfer | null }
   | { type: "cancelled" }
   | { type: "retry" }
   | { type: "reset" };
@@ -57,16 +69,25 @@ function reducer(state: SendState, action: Action): SendState {
       return state.status === "ready" && !isOverTransferLimit(state.files)
         ? { status: "uploading", files: state.files }
         : state;
+    case "finish":
+      return state.status === "uploading" || state.status === "failed"
+        ? { status: "finishing", files: state.files }
+        : state;
     case "succeed":
-      return state.status === "uploading"
+      return state.status === "finishing"
         ? { status: "done", files: state.files, result: action.result }
         : state;
     case "fail":
-      return state.status === "uploading"
-        ? { status: "failed", files: state.files, message: action.message }
+      return state.status === "uploading" || state.status === "finishing"
+        ? {
+            status: "failed",
+            files: state.files,
+            message: action.message,
+            uploaded: action.uploaded,
+          }
         : state;
     case "cancelled":
-      return state.status === "uploading"
+      return state.status === "uploading" || state.status === "finishing"
         ? { status: "ready", files: state.files, refused: NONE }
         : state;
     case "retry":
@@ -95,12 +116,17 @@ export function useSendFlow() {
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
+  const wouldLoseWork =
+    state.status === "uploading" ||
+    state.status === "finishing" ||
+    (state.status === "failed" && state.uploaded !== null);
+
   useEffect(() => {
-    if (state.status !== "uploading") return;
+    if (!wouldLoseWork) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [state.status]);
+  }, [wouldLoseWork]);
 
   const addFiles = useCallback(
     (files: File[]) =>
@@ -114,9 +140,37 @@ export function useSendFlow() {
     (index: number) => dispatch({ type: "remove", index }),
     [],
   );
-  const retry = useCallback(() => dispatch({ type: "retry" }), []);
   const reset = useCallback(() => dispatch({ type: "reset" }), []);
   const cancel = useCallback(() => controllerRef.current?.abort(), []);
+
+  const finish = useCallback(async (uploaded: UploadedTransfer) => {
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    dispatch({ type: "finish" });
+
+    try {
+      const result = await completeUpload(uploaded, {
+        signal: controller.signal,
+      });
+      dispatch({ type: "succeed", result });
+    } catch (error) {
+      if (isAbortError(error)) dispatch({ type: "cancelled" });
+      else
+        dispatch({
+          type: "fail",
+          message: describeCompleteError(error),
+          uploaded: isFinalApiError(error) ? null : uploaded,
+        });
+    } finally {
+      if (controllerRef.current === controller) controllerRef.current = null;
+    }
+  }, []);
+
+  const retry = useCallback(() => {
+    if (state.status !== "failed" || controllerRef.current) return;
+    if (state.uploaded) void finish(state.uploaded);
+    else dispatch({ type: "retry" });
+  }, [state, finish]);
 
   const start = useCallback(
     async ({ expiry, password }: StartOptions) => {
@@ -130,8 +184,9 @@ export function useSendFlow() {
         type: "start",
       });
 
+      let uploaded: UploadedTransfer;
       try {
-        const result = await uploadTransfer({
+        uploaded = await uploadFiles({
           files: state.files,
           chunkSize: UPLOAD_CHUNK_SIZE,
           expiry,
@@ -145,15 +200,22 @@ export function useSendFlow() {
             setProgress(percent / 100);
           },
         });
-        dispatch({ type: "succeed", result });
       } catch (error) {
         if (isAbortError(error)) dispatch({ type: "cancelled" });
-        else dispatch({ type: "fail", message: describeUploadError(error) });
+        else
+          dispatch({
+            type: "fail",
+            message: describeUploadError(error),
+            uploaded: null,
+          });
+        return;
       } finally {
         if (controllerRef.current === controller) controllerRef.current = null;
       }
+      if (!controller.signal.aborted) await finish(uploaded);
+      else dispatch({ type: "cancelled" });
     },
-    [state],
+    [state, finish],
   );
 
   return { state, progress, addFiles, removeFile, start, cancel, retry, reset };

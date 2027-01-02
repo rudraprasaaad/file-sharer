@@ -36,6 +36,15 @@ export interface UploadOptions {
   readonly password?: string;
   readonly onProgress?: (progress: UploadProgress) => void;
   readonly signal?: AbortSignal;
+}
+
+export interface UploadedTransfer {
+  readonly transferId: string;
+  readonly key: CryptoKey;
+}
+
+export interface CompleteUploadOptions {
+  readonly signal?: AbortSignal;
   readonly origin?: string;
 }
 
@@ -82,9 +91,9 @@ async function readAndSealChunk(
   return encryptChunk(key, fileUid, task.chunkIndex, isLast, plaintext);
 }
 
-export async function uploadTransfer(
+export async function uploadFiles(
   options: UploadOptions,
-): Promise<UploadResult> {
+): Promise<UploadedTransfer> {
   const { files, chunkSize, expiry, password, onProgress, signal } = options;
 
   assertEncryptionAvailable();
@@ -195,8 +204,16 @@ export async function uploadTransfer(
     throw error;
   }
 
+  return { transferId: created.transferId, key };
+}
+
+export async function completeUpload(
+  { transferId, key }: UploadedTransfer,
+  options: CompleteUploadOptions = {},
+): Promise<UploadResult> {
+  const { signal } = options;
   const [completed, keyFragment] = await Promise.all([
-    withRetry(() => completeTransfer(created.transferId, signal), {
+    withRetry(() => completeTransfer(transferId, signal), {
       attempts: CHUNK_UPLOAD_ATTEMPTS,
       baseDelayMs: 500,
       maxDelayMs: 8000,

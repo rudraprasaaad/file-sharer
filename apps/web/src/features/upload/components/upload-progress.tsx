@@ -3,20 +3,28 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 
 interface UploadProgressProps {
   progress: number;
+  finishing?: boolean;
   onCancel: () => void;
 }
 
-export function UploadProgress({ progress, onCancel }: UploadProgressProps) {
+function progressLabel(percent: number, finishing: boolean): string {
+  if (finishing) return "Finishing…";
+  return percent < 12 ? "Locking your files…" : "Uploading…";
+}
+
+export function UploadProgress({
+  progress,
+  finishing = false,
+  onCancel,
+}: UploadProgressProps) {
   const percent = Math.round(progress * 100);
+  const label = progressLabel(percent, finishing);
 
   return (
     <div className="mt-auto flex flex-col gap-3 px-2.5 pb-2.5 pt-3">
       <div className="flex items-baseline justify-between text-sm">
-        <span
-          key={percent < 12 ? "encrypting" : "sending"}
-          className="animate-swap font-medium"
-        >
-          {percent < 12 ? "Locking your files…" : "Uploading…"}
+        <span key={label} className="animate-swap font-medium">
+          {label}
         </span>
         <span className="text-muted font-mono text-[13px] tabular-nums">
           {percent}%

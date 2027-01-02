@@ -1,5 +1,6 @@
 import { LIMITS } from "@file-sharer/shared";
 import {
+  isFinalApiError,
   UploadHttpError,
   UploadLinksExpiredError,
   UploadNetworkError,
@@ -17,6 +18,27 @@ function rejectedPassword(error: ApiError): boolean {
       (issue: { path?: unknown } | null) => issue?.path === "password",
     )
   );
+}
+
+export function describeCompleteError(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 429)
+      return `Your files are uploaded, but there were too many requests from your network. Try again ${describeWait(retryAfterSeconds(error))}.`;
+    if (error.status === 0)
+      return "Your files are uploaded, but we couldn’t reach Fragment to finish. Check your connection and try again.";
+    if (error.status === 409 && error.code === "upload_incomplete")
+      return "Some pieces of your files didn’t arrive, so this transfer can’t be finished. Please upload them again.";
+    if (error.status === 409)
+      return "This transfer was closed before it could be finished. Please upload your files again.";
+    if (error.status === 410)
+      return "This transfer expired before it could be finished. Please upload your files again.";
+    if (error.status === 422)
+      return "What arrived doesn’t match the files you sent, so the transfer was rejected. Please upload them again.";
+    if (isFinalApiError(error))
+      return "This transfer can’t be finished. Please upload your files again.";
+  }
+
+  return "Your files are uploaded, but something went wrong while finishing. Please try again.";
 }
 
 export function describeUploadError(error: unknown): string {

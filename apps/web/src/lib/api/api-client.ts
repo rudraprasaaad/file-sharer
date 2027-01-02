@@ -43,17 +43,16 @@ async function request<S extends z.ZodType>(
   schema: S,
 ): Promise<z.infer<S>> {
   let response: Response;
+  let body: unknown;
   try {
     response = await fetch(`${publicEnv.apiOrigin}${path}`, init);
+    body = await readJsonBody(response);
   } catch (cause) {
     if (init.signal?.aborted) throw cause;
     throw new ApiError(0, "network", "Could not reach the server", cause);
   }
 
   if (!response.ok) {
-    // Error bodies are best-effort: the server's JSON error if there is one,
-    // otherwise a message built from the status code.
-    const body = await readJsonBody(response);
     const code =
       isRecord(body) && typeof body.error === "string" ? body.error : "unknown";
     const message =
@@ -64,7 +63,7 @@ async function request<S extends z.ZodType>(
     throw new ApiError(response.status, code, message, body);
   }
 
-  const parsed = schema.safeParse(await readJsonBody(response));
+  const parsed = schema.safeParse(body);
   if (!parsed.success) {
     throw new ApiError(
       response.status,

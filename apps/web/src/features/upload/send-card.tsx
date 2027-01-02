@@ -49,6 +49,13 @@ export function SendCard() {
           </>
         )}
 
+        {state.status === "finishing" && (
+          <>
+            <FileList files={state.files} />
+            <UploadProgress progress={1} finishing onCancel={cancel} />
+          </>
+        )}
+
         {state.status === "failed" && (
           <>
             <FileList files={state.files} />
