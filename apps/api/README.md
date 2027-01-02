@@ -18,6 +18,7 @@ Copy `.env.example` to `.env` in the repo root. Scripts load that file.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | – | Postgres connection string |
+| `DATABASE_URL_UNPOOLED` | – | Direct (non-pooled) Neon connection, used only by `db:*` scripts. They use `DATABASE_URL` when it is empty, so leave it empty for a local database |
 | `R2_ACCOUNT_ID` | – | Cloudflare R2 account ID |
 | `R2_ACCESS_KEY_ID` | – | R2 access key ID |
 | `R2_SECRET_ACCESS_KEY` | – | R2 secret access key |
