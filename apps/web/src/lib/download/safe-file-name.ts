@@ -1,13 +1,22 @@
 const MAX_NAME_LENGTH = 200;
 const MAX_EXTENSION_LENGTH = 20;
 
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+
+function splitCharacters(text: string): string[] {
+  return graphemes
+    ? Array.from(graphemes.segment(text), ({ segment }) => segment)
+    : Array.from(text);
+}
 
 function truncate(text: string, maxLength: number): string {
   let end = 0;
-  for (const { index, segment } of graphemes.segment(text)) {
-    if (index + segment.length > maxLength) break;
-    end = index + segment.length;
+  for (const character of splitCharacters(text)) {
+    if (end + character.length > maxLength) break;
+    end += character.length;
   }
   return text.slice(0, end).replace(/[.\s]+$/, "");
 }
