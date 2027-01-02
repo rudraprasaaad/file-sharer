@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ReportTransfer } from "@/features/report/report-transfer";
 import { cn } from "@/lib/cn";
 import { DecryptionPanel } from "./components/decryption-panel";
 import { FilesCard } from "./components/files-card";
@@ -104,6 +105,10 @@ export function ReceiveView({ transferId }: { transferId: string }) {
           How we protect them
         </Link>
       </p>
+      <ReportTransfer
+        transferId={transferId}
+        available={state.status === "password" || state.status === "ready"}
+      />
     </div>
   );
 }

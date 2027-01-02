@@ -118,6 +118,24 @@ Replace `decrypting chunk {n} of {total}` with one row, space-between:
 ### Bottom line
 `Anyone with this link can open these files. ` + link `How we protect them` → `/security`
 
+Below it, a text button: `Report this transfer`. Shown with the password form, the file list (also while downloading, after saving, and when a file was changed). Hidden while opening, when the link isn’t available, and when it is incomplete.
+
+### Report dialog
+- Title: `Report this transfer`
+- Text: `We can’t open these files ourselves, so tell us what’s wrong with them.`
+- Question: `What’s the problem?` with `Malware or virus`, `Scam or phishing`, `Child abuse`, `Illegal content`, `Copyright`, `Something else`
+- No reason picked: `Pick a reason first.`
+- Note label: `Anything to add? (optional)` with a counter, `{n}/500`
+- Under the note: `Don’t paste the link. It contains the key.`
+- Link or key in the note: `That looks like a link or a key. Please remove it. We already know which transfer you’re reporting.`
+- Characters that can’t be stored: `Your note has characters we can’t use. Please type it again.`
+- Child abuse, in the form and after sending: `Please tell the police too. In India, you can report it at cybercrime.gov.in. Don’t download or share these files.` The link opens https://cybercrime.gov.in in a new tab, so a running download isn’t interrupted.
+- What we save: `We save the reason, your note and the transfer’s ID. We don’t save your IP address.`
+- Buttons: `Cancel`, `Send report`, and `Sending…` while it’s being sent
+- Too many reports: `You’ve sent several reports. Try again in {n} minutes.`
+- Not sent: `Your report wasn’t sent. Check your connection and try again.`
+- Sent: title `Report sent`, text `We’ll review it. Until then, the files stay available to anyone with the link.`, button `Done`
+
 ---
 
 ## 4. /security: "Security model"

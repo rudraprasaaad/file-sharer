@@ -1,6 +1,8 @@
 import { publicEnv } from "@/config/public-env";
 import {
   completeTransferResponseSchema,
+  type CreateReportInput,
+  createReportResponseSchema,
   CreateTransferInput,
   createTransferResponseSchema,
   downloadUrlsResponseSchema,
@@ -130,6 +132,21 @@ export function completeTransfer(transferId: string, signal?: AbortSignal) {
       signal,
     },
     completeTransferResponseSchema,
+  );
+}
+
+export function createReport(input: CreateReportInput, signal?: AbortSignal) {
+  return request(
+    "/reports",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(input),
+      signal,
+    },
+    createReportResponseSchema,
   );
 }
 
