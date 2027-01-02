@@ -38,10 +38,11 @@ const sections: readonly DocSection[] = [
           <li>a counter of recent password attempts</li>
         </ul>
         <p>
-          When a transfer expires, its files and records are deleted
-          automatically, usually within about 5 minutes. If a deletion fails
-          it’s retried, and any file left in storage is removed automatically
-          after 8 days at most.
+          When a transfer expires, its files are deleted automatically, usually
+          within about 5 minutes. Its records are deleted at the same time, or
+          within about 20 minutes if the transfer lasted 1 hour. If a deletion
+          fails it’s retried, and any file left in storage is removed
+          automatically after 8 days at most.
         </p>
         <p>
           An upload that’s started but never finished is deleted about 6 hours
