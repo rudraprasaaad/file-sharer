@@ -202,7 +202,7 @@ Metadata title: `What we can’t see`. Description: `Everything Fragment stores,
 Eyebrow: `PRIVACY`
 h1: `What we can’t see`
 Lead: `Fragment is designed so we can’t see what you send. Here is everything we do see, how long we keep it, and who else is involved.`
-Updated: `Last updated 27 December 2026`
+Updated: `Last updated 2 January 2027`
 
 ### What we can’t see  (id: `cant`)
 Your files, their names and their types. They’re encrypted on your device with a key that only exists in your link, and we never receive that key.

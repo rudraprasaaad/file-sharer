@@ -116,7 +116,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy"
       title="What we can’t see"
       lead="Fragment is designed so we can’t see what you send. Here is everything we do see, how long we keep it, and who else is involved."
-      updated="27 December 2026"
+      updated="2 January 2027"
       sections={sections}
     />
   );
