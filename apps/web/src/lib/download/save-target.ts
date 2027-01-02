@@ -1,5 +1,6 @@
 import { Bytes } from "@file-sharer/shared";
 import { LeftoverFileError } from "./download-errors";
+import { safeFileName } from "./safe-file-name";
 
 export interface SaveTarget {
   readonly kind: "disk" | "memory";
@@ -24,14 +25,6 @@ export class SaveCancelledError extends Error {
     super("Save was cancelled");
     this.name = "SaveCancelledError";
   }
-}
-
-export function safeFileName(name: string): string {
-  const cleaned = name
-    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, "_")
-    .replace(/^[.\s]+|[.\s]+$/g, "")
-    .slice(0, 200);
-  return cleaned || "download";
 }
 
 function canStreamToDisk(): boolean {
