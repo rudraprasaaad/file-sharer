@@ -116,6 +116,25 @@ export class DrizzleTransferRepository implements TransferRepository {
     return updated.length > 0;
   }
 
+  async condemn(id: string): Promise<boolean> {
+    const updated = await this.db
+      .update(transfers)
+      .set({
+        status: "expired",
+      })
+      .where(
+        and(
+          eq(transfers.id, id),
+          inArray(transfers.status, ["pending", "active"]),
+        ),
+      )
+      .returning({
+        id: transfers.id,
+      });
+
+    return updated.length > 0;
+  }
+
   async expireStalePending(createdBefore: Date): Promise<number> {
     const updated = await this.db
       .update(transfers)

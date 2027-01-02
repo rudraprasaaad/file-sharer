@@ -6,7 +6,8 @@ Backend API for file-sharer. It manages file transfers: metadata lives in Postgr
 
 - `src/domain` – core entities and rules (transfers, chunk keys, expiry, errors)
 - `src/interfaces` – ports (clock, ID generator, password hasher, repository, upload URL signer, …)
-- `src/services` – use cases (`transfer-service`)
+- `src/services` – use cases (`transfer-service`, `report-service`, `moderation-service`, `cleanup-service`)
+- `src/cli` – command line tools (`admin`)
 - `src/adapters` – implementations of the ports (Drizzle, R2, Bun hasher, system clock, secure IDs)
 - `src/config/env.ts` – validates environment variables with zod; fails fast with a readable error
 
@@ -32,4 +33,14 @@ bun run dev        # watch mode
 bun run start      # run once
 bun run build      # bundle to dist/
 bun run typecheck  # tsc --noEmit
+```
+
+## Abuse reports
+
+Run these from `apps/api`. They print the database host before doing anything, and only need `DATABASE_URL`.
+
+```sh
+bun run admin list                    # open reports, oldest first
+bun run admin takedown <transfer-id>  # block a transfer and have its files deleted
+bun run admin dismiss <transfer-id>   # delete the reports on a transfer
 ```

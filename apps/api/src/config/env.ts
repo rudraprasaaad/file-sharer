@@ -19,10 +19,25 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
-export function loadEnv(
-  source: Record<string, string | undefined> = process.env,
-): Env {
-  const result = envSchema.safeParse(source);
+const databaseEnvSchema = envSchema.pick({ DATABASE_URL: true });
+
+type EnvSource = Record<string, string | undefined>;
+
+export function loadEnv(source: EnvSource = process.env): Env {
+  return parseEnv(envSchema, source);
+}
+
+export function loadDatabaseEnv(
+  source: EnvSource = process.env,
+): z.infer<typeof databaseEnvSchema> {
+  return parseEnv(databaseEnvSchema, source);
+}
+
+function parseEnv<S extends z.ZodType>(
+  schema: S,
+  source: EnvSource,
+): z.infer<S> {
+  const result = schema.safeParse(source);
 
   if (!result.success) {
     const lines = result.error.issues.map(

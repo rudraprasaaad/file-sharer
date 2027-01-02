@@ -20,6 +20,8 @@ export interface TransferRepository {
 
   markExpired(id: string): Promise<boolean>;
 
+  condemn(id: string): Promise<boolean>;
+
   expireStalePending(createdBefore: Date): Promise<number>;
 
   findExpired(now: Date, limit: number): Promise<CleanupCandidate[]>;
