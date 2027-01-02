@@ -3,6 +3,7 @@ import { STATUS_CARD_CLASS, StatusCard } from "@/components/ui/status-card";
 import { cn } from "@/lib/cn";
 import Link from "next/link";
 import type { OpeningStep } from "../use-receive-flow";
+import { LeftoverNotice } from "./leftover-notice";
 
 const CARD = STATUS_CARD_CLASS;
 
@@ -57,7 +58,7 @@ export function OpeningCard({ step }: { step: OpeningStep }) {
   );
 }
 
-export function UnavailableCard() {
+export function UnavailableCard({ leftoverName }: { leftoverName?: string }) {
   return (
     <StatusCard
       title="This link isn’t available"
@@ -69,6 +70,13 @@ export function UnavailableCard() {
         >
           Send your own files
         </Link>
+      }
+      footnote={
+        leftoverName ? (
+          <p className="text-muted wrap-break-word max-w-95 text-[13px]">
+            <LeftoverNotice name={leftoverName} />
+          </p>
+        ) : undefined
       }
     />
   );
@@ -101,7 +109,12 @@ export function IncompleteLinkCard() {
   );
 }
 
-export function TamperedCard({ onBack }: { onBack: () => void }) {
+interface TamperedCardProps {
+  leftoverName?: string;
+  onBack: () => void;
+}
+
+export function TamperedCard({ leftoverName, onBack }: TamperedCardProps) {
   return (
     <section role="alert" className={cn(CARD, "animate-swap text-center")}>
       <div className="flex flex-col gap-2">
@@ -110,8 +123,16 @@ export function TamperedCard({ onBack }: { onBack: () => void }) {
         </h1>
         <p className="text-muted text-[15px] leading-relaxed">
           One piece doesn’t match what the sender encrypted, so we stopped.
-          Nothing was saved to your device. Ask the sender to share it again.
+          {leftoverName
+            ? "Nothing from it was saved."
+            : "Nothing was saved to your device."}{" "}
+          Ask the sender to share it again.
         </p>
+        {leftoverName && (
+          <p className="text-muted wrap-break-word text-[13px]">
+            <LeftoverNotice name={leftoverName} />
+          </p>
+        )}
       </div>
       <button
         type="button"

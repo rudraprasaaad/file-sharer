@@ -5,6 +5,16 @@ export class TamperedChunkError extends Error {
   }
 }
 
+export class LeftoverFileError extends Error {
+  constructor(
+    readonly fileName: string,
+    cause: unknown,
+  ) {
+    super("An empty file may have been left behind", { cause });
+    this.name = "LeftoverFileError";
+  }
+}
+
 export class FileMismatchError extends Error {
   constructor(detail: string) {
     super(`The stored file doesn't match what was sent: ${detail}`);

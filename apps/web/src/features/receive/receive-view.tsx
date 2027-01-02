@@ -19,6 +19,12 @@ export function ReceiveView({ transferId }: { transferId: string }) {
   const { state, submitPassword, save, cancel, dismissTampered } =
     useReceiveflow(transferId);
   const wide = state.status === "ready";
+  const focused =
+    state.status === "ready" && state.focusId
+      ? state.fileStates[state.focusId]
+      : undefined;
+  const tamperedLeftover =
+    focused?.status === "tampered" ? focused.leftoverName : undefined;
 
   return (
     <div
@@ -43,12 +49,17 @@ export function ReceiveView({ transferId }: { transferId: string }) {
               onSubmit={(password) => void submitPassword(password)}
             />
           )}
-          {state.status === "unavailable" && <UnavailableCard />}
+          {state.status === "unavailable" && (
+            <UnavailableCard leftoverName={state.leftoverName} />
+          )}
           {state.status === "incomplete-link" && <IncompleteLinkCard />}
           {state.status === "error" && <ErrorCard message={state.message} />}
           {state.status === "ready" &&
             (state.tamperedNotice ? (
-              <TamperedCard onBack={dismissTampered} />
+              <TamperedCard
+                leftoverName={tamperedLeftover}
+                onBack={dismissTampered}
+              />
             ) : (
               <FilesCard
                 files={state.files}

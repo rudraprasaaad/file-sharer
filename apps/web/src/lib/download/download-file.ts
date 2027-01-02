@@ -62,7 +62,6 @@ export async function downloadFile(
   const { chunkCount } = metadata;
 
   if (urls.length !== chunkCount) {
-    await target.abort();
     throw new FileMismatchError(
       `expected ${chunkCount} chunks, storage offered ${urls.length}`,
     );
@@ -84,43 +83,36 @@ export async function downloadFile(
   };
 
   let written = 0;
-  try {
-    for (let index = 0; index < chunkCount; index += 1) {
-      if (signal?.aborted) throw abortError();
-      for (let ahead = index; ahead <= index + PREFETCH; ahead += 1)
-        startFetch(ahead);
+  for (let index = 0; index < chunkCount; index += 1) {
+    if (signal?.aborted) throw abortError();
+    for (let ahead = index; ahead <= index + PREFETCH; ahead += 1)
+      startFetch(ahead);
 
-      const sealed = await pending.get(index)!;
-      pending.delete(index);
+    const sealed = await pending.get(index)!;
+    pending.delete(index);
 
-      let plaintext: Bytes;
-      try {
-        plaintext = await decryptChunk(
-          key,
-          metadata.fileUid,
-          index,
-          index === chunkCount - 1,
-          sealed,
-        );
-      } catch (error) {
-        if (error instanceof DecryptionError)
-          throw new TamperedChunkError(index);
-        throw error;
-      }
-
-      await target.write(plaintext);
-      written += plaintext.length;
-      onProgress?.({ chunksDone: index + 1, chunkCount });
-    }
-
-    if (written !== metadata.size) {
-      throw new FileMismatchError(
-        `expected ${metadata.size} bytes, got ${written}`,
+    let plaintext: Bytes;
+    try {
+      plaintext = await decryptChunk(
+        key,
+        metadata.fileUid,
+        index,
+        index === chunkCount - 1,
+        sealed,
       );
+    } catch (error) {
+      if (error instanceof DecryptionError) throw new TamperedChunkError(index);
+      throw error;
     }
-    await target.commit();
-  } catch (error) {
-    await target.abort().catch(() => undefined);
-    throw error;
+
+    await target.write(plaintext);
+    written += plaintext.length;
+    onProgress?.({ chunksDone: index + 1, chunkCount });
+  }
+
+  if (written !== metadata.size) {
+    throw new FileMismatchError(
+      `expected ${metadata.size} bytes, got ${written}`,
+    );
   }
 }

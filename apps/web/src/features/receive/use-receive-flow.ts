@@ -8,10 +8,15 @@ import { describeWait, retryAfterSeconds } from "@/lib/api/retry-after";
 import {
   ChunkDownloadError,
   FileMismatchError,
+  LeftoverFileError,
   TamperedChunkError,
 } from "@/lib/download/download-errors";
 import { downloadFile } from "@/lib/download/download-file";
-import { openSaveTarget, SaveCancelledError } from "@/lib/download/save-target";
+import {
+  openSaveTarget,
+  SaveCancelledError,
+  saveWith,
+} from "@/lib/download/save-target";
 import { isAbortError } from "@/lib/upload/upload-errors";
 import {
   decryptMetadata,
@@ -27,7 +32,7 @@ export interface ReceivedFile {
 }
 
 export type FileState =
-  | { status: "idle" }
+  | { status: "idle"; leftoverName?: string }
   | {
       status: "working";
       chunksDone: number;
@@ -36,10 +41,11 @@ export type FileState =
   | {
       status: "saved";
     }
-  | { status: "tampered"; chunkIndex: number | null }
+  | { status: "tampered"; chunkIndex: number | null; leftoverName?: string }
   | {
       status: "failed";
       message: string;
+      leftoverName?: string;
     };
 
 export type OpeningStep = "link" | "transfer" | "names";
@@ -63,6 +69,7 @@ export type ReceiveState =
     }
   | {
       status: "unavailable";
+      leftoverName?: string;
     }
   | {
       status: "incomplete-link";
@@ -280,51 +287,61 @@ export function useReceiveflow(transferId: string) {
       void (async () => {
         let urlsExpireAtMs = Infinity;
         try {
-          const target = await targetPromise;
-          setFileState(file.fileId, {
-            status: "working",
-            chunksDone: 0,
-            chunkCount: file.metadata.chunkCount,
-          });
+          await saveWith(targetPromise, async (target) => {
+            setFileState(file.fileId, {
+              status: "working",
+              chunksDone: 0,
+              chunkCount: file.metadata.chunkCount,
+            });
 
-          const { downloadUrls, urlTtlSeconds } = await getDownloadUrls(
-            transferId,
-            file.fileId,
-            passwordRef.current,
-            controller.signal,
-          );
-          urlsExpireAtMs = Date.now() + urlTtlSeconds * 1000;
-          await downloadFile({
-            key,
-            metadata: file.metadata,
-            urls: downloadUrls,
-            target,
-            signal: controller.signal,
-            onProgress: ({ chunksDone, chunkCount }) =>
-              setFileState(file.fileId, {
-                status: "working",
-                chunksDone,
-                chunkCount,
-              }),
+            const { downloadUrls, urlTtlSeconds } = await getDownloadUrls(
+              transferId,
+              file.fileId,
+              passwordRef.current,
+              controller.signal,
+            );
+            urlsExpireAtMs = Date.now() + urlTtlSeconds * 1000;
+            await downloadFile({
+              key,
+              metadata: file.metadata,
+              urls: downloadUrls,
+              target,
+              signal: controller.signal,
+              onProgress: ({ chunksDone, chunkCount }) =>
+                setFileState(file.fileId, {
+                  status: "working",
+                  chunksDone,
+                  chunkCount,
+                }),
+            });
           });
           setFileState(file.fileId, { status: "saved" });
-        } catch (error) {
+        } catch (caught) {
+          const leftoverName =
+            caught instanceof LeftoverFileError ? caught.fileName : undefined;
+          const error =
+            caught instanceof LeftoverFileError ? caught.cause : caught;
+
           if (error instanceof SaveCancelledError || isAbortError(error)) {
-            setFileState(file.fileId, { status: "idle" });
+            setFileState(file.fileId, { status: "idle", leftoverName });
           } else if (error instanceof TamperedChunkError) {
             setFileState(
               file.fileId,
-              { status: "tampered", chunkIndex: error.chunkIndex },
+              {
+                status: "tampered",
+                chunkIndex: error.chunkIndex,
+                leftoverName,
+              },
               { tamperedNotice: true },
             );
           } else if (error instanceof FileMismatchError) {
             setFileState(
               file.fileId,
-              { status: "tampered", chunkIndex: null },
+              { status: "tampered", chunkIndex: null, leftoverName },
               { tamperedNotice: true },
             );
           } else if (isUnavailable(error)) {
-            setState({ status: "unavailable" });
+            setState({ status: "unavailable", leftoverName });
           } else {
             const message =
               error instanceof ApiError && error.status === 429
@@ -336,7 +353,11 @@ export function useReceiveflow(transferId: string) {
                   : error instanceof ChunkDownloadError && error.status === 403
                     ? "The download link timed out. Press Save to try again."
                     : "The download was interrupted. Check your connection and try again.";
-            setFileState(file.fileId, { status: "failed", message });
+            setFileState(file.fileId, {
+              status: "failed",
+              message,
+              leftoverName,
+            });
           }
         } finally {
           if (downloadRef.current === controller) downloadRef.current = null;

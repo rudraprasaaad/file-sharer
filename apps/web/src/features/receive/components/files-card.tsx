@@ -4,6 +4,7 @@ import { formatBytes } from "@/lib/format-bytes";
 import { formatTimeLeft } from "@/lib/format-time";
 import type { FileState, ReceivedFile } from "../use-receive-flow";
 import { useNow } from "../use-now";
+import { LeftoverNotice } from "./leftover-notice";
 
 interface FilesCardProps {
   files: readonly ReceivedFile[];
@@ -125,6 +126,14 @@ export function FilesCard({
               {state.status === "failed" && (
                 <p role="alert" className="text-muted pl-13 text-xs">
                   {state.message}
+                </p>
+              )}
+              {"leftoverName" in state && state.leftoverName && (
+                <p
+                  role="status"
+                  className="text-muted pl-13 wrap-break-word text-xs"
+                >
+                  <LeftoverNotice name={state.leftoverName} />
                 </p>
               )}
             </li>
