@@ -44,3 +44,7 @@ bun run admin list                    # open reports, oldest first
 bun run admin takedown <transfer-id>  # block a transfer and have its files deleted
 bun run admin dismiss <transfer-id>   # delete the reports on a transfer
 ```
+
+## Before public launch
+
+- Takedown currently deletes files. Legal preservation and reporting duties have not been checked (India: IT Rules 2021 rule 3(1)(g), POCSO section 19). Do not open links from child-safety reports.
