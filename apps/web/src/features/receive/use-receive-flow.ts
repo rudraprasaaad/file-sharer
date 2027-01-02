@@ -346,13 +346,16 @@ export function useReceiveflow(transferId: string) {
             const message =
               error instanceof ApiError && error.status === 429
                 ? `Too many requests. Try again ${describeWait(retryAfterSeconds(error))}.`
-                : error instanceof ChunkDownloadError &&
-                    (error.status === 0 || error.status === 403) &&
-                    Date.now() >= urlsExpireAtMs
-                  ? "This download link expired. Press Retry to get a fresh one."
-                  : error instanceof ChunkDownloadError && error.status === 403
-                    ? "The download link timed out. Press Save to try again."
-                    : "The download was interrupted. Check your connection and try again.";
+                : error instanceof ChunkDownloadError && error.status === 404
+                  ? "Part of this file is no longer available. Ask the sender to share it again."
+                  : error instanceof ChunkDownloadError &&
+                      (error.status === 0 || error.status === 403) &&
+                      Date.now() >= urlsExpireAtMs
+                    ? "This download link expired. Press Retry to get a fresh one."
+                    : error instanceof ChunkDownloadError &&
+                        error.status === 403
+                      ? "The download link timed out. Press Save to try again."
+                      : "The download was interrupted. Check your connection and try again.";
             setFileState(file.fileId, {
               status: "failed",
               message,
