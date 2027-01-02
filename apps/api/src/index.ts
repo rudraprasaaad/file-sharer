@@ -4,11 +4,13 @@ import { loadEnv } from "./config/env";
 import { R2ObjectStorage } from "./adapters/r2-object-storage";
 import { TransferService } from "./services/transfer-service";
 import { DrizzleTransferRepository } from "./adapters/drizzle-transfer-repository";
+import { DrizzleReportRepository } from "./adapters/drizzle-report-repository";
 import { BunPasswordHasher } from "./adapters/bun-password-hasher";
 import { SystemClock } from "./adapters/system-clock";
 import { SecureIdGenerator } from "./adapters/secure-id-generator";
 import { createApp } from "./http/create-app";
 import { PinoLogger } from "./adapters/pino-logger";
+import { ReportService } from "./services/report-service";
 import { CleanupService } from "./services/cleanup-service";
 import { RepeatingJob } from "./jobs/repeating-job";
 import { FixedWindowLimiter, rateLimit } from "./http/rate-limit";
@@ -47,6 +49,14 @@ const transferService = new TransferService({
   storageCapBytes: env.STORAGE_CAP_BYTES,
 });
 
+const reportService = new ReportService({
+  repository: new DrizzleReportRepository(db),
+  clock,
+  logger: logger.child({
+    component: "report-service",
+  }),
+});
+
 const cleanupService = new CleanupService({
   repository: transferRepository,
   objectDeleter: objectStorage,
@@ -59,15 +69,18 @@ const cleanupService = new CleanupService({
 const clientIp = createClientIpResolver(env.CLIENT_IP_HEADER);
 
 const createLimiter = new FixedWindowLimiter(RATE_LIMITS.createTransfer);
+const reportLimiter = new FixedWindowLimiter(RATE_LIMITS.createReport);
 const accessLimiter = new FixedWindowLimiter(RATE_LIMITS.otherRequests);
 
 const app = createApp({
   service: transferService,
+  reportService,
   webOrigin: env.WEB_ORIGIN,
   logger,
   limits: {
     create: rateLimit(createLimiter, clientIp),
     access: rateLimit(accessLimiter, clientIp),
+    report: rateLimit(reportLimiter, clientIp),
   },
 });
 
@@ -96,6 +109,7 @@ const rateLimitSweepJob = new RepeatingJob({
   task: async () => {
     createLimiter.sweep();
     accessLimiter.sweep();
+    reportLimiter.sweep();
   },
   intervalMs: 60_000,
   initialDelayMs: 60_000,

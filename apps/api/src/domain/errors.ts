@@ -74,6 +74,13 @@ export class StorageFullError extends Error {
   }
 }
 
+export class ReportStorageError extends Error {
+  constructor(readonly code: string) {
+    super(`Could not store a report (database error ${code})`);
+    this.name = "ReportStorageError";
+  }
+}
+
 export class RateLimitedError extends Error {
   constructor(readonly retryAfterSeconds: number) {
     super(`Rate limited; retry in ${retryAfterSeconds}s`);
