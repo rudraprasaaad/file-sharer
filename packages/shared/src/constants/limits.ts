@@ -16,6 +16,8 @@ export const LIMITS = {
 
   maxChunkPerFile: Math.ceil(MAX_FILE_BYTES / MIN_CHUNK_BYTES),
 
+  maxFileNameChars: 255,
+  maxFileTypeChars: 255,
   maxEncryptedMetadataChars: 4096,
 
   minPasswordLength: 6,

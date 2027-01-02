@@ -4,34 +4,32 @@ import { DecryptionError, seal, open } from "./aead";
 import { buildMetadataAad } from "./chunk-aad";
 import { Bytes } from "./bytes";
 import { FILE_UID_BYTES } from "../constants/crypto-format";
+import {
+  fileDetailsSchema,
+  type FileDetails,
+} from "../schemas/file-details-schema";
 
-export interface FileMetadata {
+export interface FileMetadata extends Readonly<FileDetails> {
   readonly fileUid: Uint8Array;
-  readonly name: string;
-  readonly type: string;
-  readonly size: number;
-  readonly chunkCount: number;
 }
 
-const storedMetadataSchema = z.object({
+const storedMetadataSchema = fileDetailsSchema.extend({
   fileUid: z.string(),
-  name: z.string().max(255),
-  type: z.string().max(255),
-  size: z.number().int().nonnegative(),
-  chunkCount: z.number().int().positive(),
 });
 
 export async function encryptMetadata(
   key: CryptoKey,
   metadata: FileMetadata,
 ): Promise<string> {
-  const json = JSON.stringify({
-    fileUid: bytesToBase64Url(metadata.fileUid),
-    name: metadata.name,
-    type: metadata.type,
-    size: metadata.size,
-    chunkCount: metadata.chunkCount,
-  });
+  const json = JSON.stringify(
+    storedMetadataSchema.parse({
+      fileUid: bytesToBase64Url(metadata.fileUid),
+      name: metadata.name,
+      type: metadata.type,
+      size: metadata.size,
+      chunkCount: metadata.chunkCount,
+    }),
+  );
 
   const sealed = await seal(
     key,

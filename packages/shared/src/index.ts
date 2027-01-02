@@ -3,6 +3,7 @@ export * from "./constants/crypto-format";
 export * from "./constants/service-policy";
 export * from "./schemas/create-transfer-schema";
 export * from "./schemas/access-transfer-schema";
+export * from "./schemas/file-details-schema";
 export * from "./crypto/bytes";
 export * from "./crypto/aead";
 export * from "./crypto/base64url";
