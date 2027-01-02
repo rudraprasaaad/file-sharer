@@ -31,8 +31,9 @@ const sections: readonly DocSection[] = [
     content: (
       <ul>
         <li>
-          We can’t see what’s in a transfer, so we can’t check it. If a link is
-          reported for abuse, we can delete that transfer.
+          We can’t see what’s in a transfer, so we can’t check it. You can
+          report a transfer from the page where you open it, and we can delete
+          it.
         </li>
         <li>
           Transfers are deleted when they expire, and may be deleted sooner if
@@ -68,7 +69,7 @@ export default function TermsPage() {
       eyebrow="Terms"
       title="Terms of use"
       lead="Fragment is a personal demo project, offered for free, as it is."
-      updated="27 December 2026"
+      updated="3 January 2027"
       sections={sections}
     />
   );

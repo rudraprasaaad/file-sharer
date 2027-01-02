@@ -10,9 +10,7 @@ import {
   UPLOAD_URL_TTL_SECONDS,
 } from "@file-sharer/shared";
 import { ContactLink } from "@/components/doc/contact-link";
-import { DocCallout } from "@/components/doc/doc-callout";
 import { DocPage, type DocSection } from "@/components/doc/doc-page";
-import { DocTable } from "@/components/doc/doc-table";
 import { siteConfig } from "@/config/site";
 import { EXPIRY_CHOICES } from "@/features/upload/upload-config";
 import { formatBytes, formatMiB } from "@/lib/format-bytes";
@@ -28,14 +26,13 @@ const WINDOW_NAMES = {
   [60 * 1000]: "minute",
 } as const;
 
-function describeRate({
-  limit,
-  windowMs,
-}: {
+interface RateLimit {
   limit: number;
   windowMs: keyof typeof WINDOW_NAMES;
-}): string {
-  return `${limit} per ${WINDOW_NAMES[windowMs]}, per network`;
+}
+
+function describeRate({ limit, windowMs }: RateLimit, noun: string): string {
+  return `${limit} ${noun} per ${WINDOW_NAMES[windowMs]}, per network`;
 }
 
 const expiryChoices = new Intl.ListFormat("en-GB", {
@@ -55,10 +52,10 @@ const sections: readonly DocSection[] = [
           never sent to any server by your browser. Our server only ever sees
           the part before it.
         </p>
-        <DocCallout>
-          <strong>The link is the key.</strong> Anyone with the full link can
-          open the files. Anyone without it, including us, can’t.
-        </DocCallout>
+        <p>
+          Anyone with the full link can open the files. Anyone without it,
+          including us, can’t.
+        </p>
       </>
     ),
   },
@@ -104,28 +101,27 @@ const sections: readonly DocSection[] = [
     id: "server",
     title: "What the server knows",
     content: (
-      <DocTable
-        label="What the server knows and doesn’t know"
-        head={["The server knows", "The server doesn’t know"]}
-        rows={[
-          [
-            "That a transfer exists, when it was created and when it expires",
-            "File names, types or contents",
-          ],
-          ["How many files it holds, and their encrypted sizes", "The key"],
-          [
-            "A hash of the password, if you set one (Argon2id)",
-            "The password itself",
-          ],
-          [
-            <>
-              Your IP address while it handles a request (
-              <Link href="/privacy">see Privacy</Link>)
-            </>,
-            null,
-          ],
-        ]}
-      />
+      <>
+        <p>It can see:</p>
+        <ul>
+          <li>
+            that a transfer exists, when it was created and when it expires
+          </li>
+          <li>how many files it holds, and their encrypted sizes</li>
+          <li>
+            the password when it’s set or checked, if there is one. Only a hash
+            of it is kept
+          </li>
+          <li>
+            your IP address while it handles a request (
+            <Link href="/privacy">see Privacy</Link>)
+          </li>
+        </ul>
+        <p>
+          It can’t see your files, their names, their types, or the key that
+          opens them.
+        </p>
+      </>
     ),
   },
   {
@@ -230,20 +226,16 @@ const sections: readonly DocSection[] = [
     title: "Limits",
     content: (
       <>
-        <DocTable
-          label="Limits"
-          head={["Limit", "Value"]}
-          rows={[
-            ["Files per transfer", `Up to ${LIMITS.maxFilesPerTransfer}`],
-            [
-              "Size",
-              `${formatBytes(LIMITS.maxFileBytes)} per file, ${formatBytes(LIMITS.maxTransferBytes)} per transfer`,
-            ],
-            ["Expiry", expiryChoices],
-            ["New transfers", describeRate(RATE_LIMITS.createTransfer)],
-            ["Other requests", describeRate(RATE_LIMITS.otherRequests)],
-          ]}
-        />
+        <ul>
+          <li>Up to {LIMITS.maxFilesPerTransfer} files per transfer</li>
+          <li>
+            {formatBytes(LIMITS.maxFileBytes)} per file,{" "}
+            {formatBytes(LIMITS.maxTransferBytes)} per transfer
+          </li>
+          <li>Links last {expiryChoices}</li>
+          <li>{describeRate(RATE_LIMITS.createTransfer, "new transfers")}</li>
+          <li>{describeRate(RATE_LIMITS.otherRequests, "other requests")}</li>
+        </ul>
         <p>
           These keep Fragment free to run as a demo project, and stop any one
           person from filling the storage.
@@ -288,7 +280,7 @@ export default function SecurityPage() {
       eyebrow="Security model"
       title="How Fragment protects your files"
       lead="Fragment is built so that our server never has what it would need to read your files. Here’s how, what that protects against, and where the limits are."
-      updated="2 January 2027"
+      updated="3 January 2027"
       sections={sections}
     />
   );

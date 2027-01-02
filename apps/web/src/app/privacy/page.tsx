@@ -52,6 +52,23 @@ const sections: readonly DocSection[] = [
     ),
   },
   {
+    id: "reports",
+    title: "Reports",
+    content: (
+      <>
+        <p>
+          If someone reports a transfer, we save the reason, their note and when
+          it was sent. We don’t save who sent it or their IP address. Reports
+          are deleted with the transfer, or sooner once we’ve dealt with them.
+        </p>
+        <p>
+          A report never includes the key, so we can’t open the files to check
+          them. Please don’t email us the link either.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "ip",
     title: "IP addresses",
     content: (
@@ -116,7 +133,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy"
       title="What we can’t see"
       lead="Fragment is designed so we can’t see what you send. Here is everything we do see, how long we keep it, and who else is involved."
-      updated="2 January 2027"
+      updated="3 January 2027"
       sections={sections}
     />
   );

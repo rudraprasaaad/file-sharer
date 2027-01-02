@@ -150,14 +150,14 @@ Page metadata title: `Security model`. Description: `How Fragment protects your 
 Eyebrow (mono, accent, uppercase): `SECURITY MODEL`
 h1: `How Fragment protects your files`
 Lead: `Fragment is built so that our server never has what it would need to read your files. Here’s how, what that protects against, and where the limits are.`
-Updated line (muted, small): `Last updated 2 January 2027`
+Updated line (muted, small): `Last updated 3 January 2027`
 
 Sidebar "On this page" lists every h2 below, in order, linking to its id.
 
 ### The key lives in the link  (id: `key`)
 When you send files, your browser creates a random 256-bit key. It never leaves your device except inside the link you share, after the `#`. That part of a link, called the fragment, is never sent to any server by your browser. Our server only ever sees the part before it.
 
-Callout box (shield icon): **The link is the key.** Anyone with the full link can open the files. Anyone without it, including us, can’t.
+Anyone with the full link can open the files. Anyone without it, including us, can’t.
 
 ### What happens to your files  (id: `process`)
 Ordered list:
@@ -170,11 +170,13 @@ Ordered list:
 Paragraph: The receiver’s browser does all of this in reverse. Each chunk is checked and decrypted on their device before anything is saved.
 
 ### What the server knows  (id: `server`)
-Table, two columns, header row: `The server knows` | `The server doesn’t know`
-- That a transfer exists, when it was created and when it expires | File names, types or contents
-- How many files it holds, and their encrypted sizes | The key
-- A hash of the password, if you set one (Argon2id) | The password itself
-- Your IP address while it handles a request ([see Privacy](/privacy)) | (empty)
+It can see:
+- that a transfer exists, when it was created and when it expires
+- how many files it holds, and their encrypted sizes
+- the password when it’s set or checked, if there is one. Only a hash of it is kept
+- your IP address while it handles a request ([see Privacy](/privacy))
+
+It can’t see your files, their names, their types, or the key that opens them.
 
 ### About the password  (id: `password`)
 The password is an extra lock on the door, not part of the encryption. Our server checks it before handing out download links, so someone who has the link but not the password can’t download the files.
@@ -199,12 +201,12 @@ It’s stored only as an Argon2id hash. Each transfer allows 10 attempts every 1
 - **Very slow connections:** upload links last 60 minutes. An upload that takes longer has to start again.
 
 ### Limits  (id: `limits`)
-Table, header row: `Limit` | `Value`. Values MUST come from `LIMITS` / `EXPIRY_OPTIONS` and the rate-limit constants, not typed in:
-- Files per transfer | Up to 10
-- Size | 100 MB per file, 250 MB per transfer
-- Expiry | 1 hour, 1 day or 7 days
-- New transfers | 20 per hour, per network
-- Other requests | 120 per minute, per network
+List. Values MUST come from `LIMITS` / `EXPIRY_OPTIONS` and the rate-limit constants, not typed in:
+- Up to 10 files per transfer
+- 100 MB per file, 250 MB per transfer
+- Links last 1 hour, 1 day or 7 days
+- 20 new transfers per hour, per network
+- 120 other requests per minute, per network
 
 Paragraph: These keep Fragment free to run as a demo project, and stop any one person from filling the storage.
 
@@ -225,7 +227,7 @@ Metadata title: `What we can’t see`. Description: `Everything Fragment stores,
 Eyebrow: `PRIVACY`
 h1: `What we can’t see`
 Lead: `Fragment is designed so we can’t see what you send. Here is everything we do see, how long we keep it, and who else is involved.`
-Updated: `Last updated 2 January 2027`
+Updated: `Last updated 3 January 2027`
 
 ### What we can’t see  (id: `cant`)
 Your files, their names and their types. They’re encrypted on your device with a key that only exists in your link, and we never receive that key.
@@ -241,6 +243,11 @@ For each transfer, until it expires:
 When a transfer expires, its files are deleted automatically, usually within about 5 minutes. Its records are deleted at the same time, or within about 20 minutes if the transfer lasted 1 hour. If a deletion fails it’s retried, and any file left in storage is removed automatically after 8 days at most.
 
 An upload that’s started but never finished is deleted within about an hour and a half.
+
+### Reports  (id: `reports`)
+If someone reports a transfer, we save the reason, their note and when it was sent. We don’t save who sent it or their IP address. Reports are deleted with the transfer, or sooner once we’ve dealt with them.
+
+A report never includes the key, so we can’t open the files to check them. Please don’t email us the link either.
 
 ### IP addresses  (id: `ip`)
 To stop abuse, we count requests per IP address. Those counts live only in our server’s memory, for about an hour. They’re never written to our database, and they disappear when the server restarts.
@@ -268,7 +275,7 @@ Metadata title: `Terms of use`. Description: `The short terms for using Fragment
 Eyebrow: `TERMS`
 h1: `Terms of use`
 Lead: `Fragment is a personal demo project, offered for free, as it is.`
-Updated: `Last updated 27 December 2026`
+Updated: `Last updated 3 January 2027`
 
 ### Using Fragment  (id: `using`)
 - Send only files you have the right to share.
@@ -276,7 +283,7 @@ Updated: `Last updated 27 December 2026`
 - Don’t try to break, overload or get around the limits of the service.
 
 ### What you should know  (id: `know`)
-- We can’t see what’s in a transfer, so we can’t check it. If a link is reported for abuse, we can delete that transfer.
+- We can’t see what’s in a transfer, so we can’t check it. You can report a transfer from the page where you open it, and we can delete it.
 - Transfers are deleted when they expire, and may be deleted sooner if they break these terms.
 - There’s no guarantee the service will be available, or that a transfer will arrive. Don’t use Fragment as the only copy of anything important.
 - Fragment may change or shut down at any time.
@@ -317,8 +324,6 @@ Canonical: {origin}/.well-known/security.txt
 - Body text: 16px, line-height 1.7. Lists: 22px indent, 8px gap.
 - Inline code: mono 0.88em, placeholder background, small radius.
 - Links in prose: accent colour, underlined (offset 3px).
-- Tables: surface background, rounded 14px, 1px line ring, rows separated by 1px lines, header 13px semibold muted, cells 15px. Wrapped in a horizontal-scroll box with a min table width (~520px) for phones.
-- Callout: surface background, rounded 14px, 1px ring, shield icon in accent, 15px text.
 
 ## 9. Not found and error pages
 
