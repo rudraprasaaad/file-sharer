@@ -3,7 +3,6 @@ import {
   EXPIRY_SECONDS,
   PASSWORD_ATTEMPTS_PER_WINDOW,
   PASSWORD_LOCK_SECONDS,
-  UPLOAD_URL_TTL_SECONDS,
 } from "@file-sharer/shared";
 import { Clock } from "../interfaces/clock";
 import { IdGenerator } from "../interfaces/id-generator";
@@ -25,6 +24,7 @@ import {
 import { isExpired } from "../domain/is-expired";
 import { ObjectInspector } from "../interfaces/object-inspector";
 import { expectedChunkSizes } from "../domain/expected-chunk-sizes";
+import { uploadUrlTtlSeconds } from "../domain/upload-policy";
 import { DownloadUrlSigner } from "../interfaces/download-url-signer";
 import { Logger } from "../interfaces/logger";
 
@@ -122,19 +122,25 @@ export class TransferService {
       };
     });
 
-    const uploadTtlSeconds = Math.min(
-      UPLOAD_URL_TTL_SECONDS,
-      EXPIRY_SECONDS[input.expiry],
-    );
+    const uploadTtlSeconds = uploadUrlTtlSeconds(EXPIRY_SECONDS[input.expiry]);
 
     const signedFiles = await Promise.all(
-      files.map(async (file) => ({
-        fileId: file.id,
-        uploadUrls: await this.uploadSigner.signUploads(
-          chunkKeys(file.r2Prefix, file.chunkCount),
-          uploadTtlSeconds,
-        ),
-      })),
+      files.map(async (file) => {
+        const targets = expectedChunkSizes(file, input.chunkSize).map(
+          (sizeBytes, index) => ({
+            key: chunkKey(file.r2Prefix, index),
+            sizeBytes,
+          }),
+        );
+
+        return {
+          fileId: file.id,
+          uploadUrls: await this.uploadSigner.signUploads(
+            targets,
+            uploadTtlSeconds,
+          ),
+        };
+      }),
     );
 
     await this.repository.save({

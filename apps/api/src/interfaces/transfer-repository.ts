@@ -26,6 +26,8 @@ export interface TransferRepository {
 
   recordCleanupFailure(id: string, nextAttemptAt: Date): Promise<void>;
 
+  deferCleanup(id: string, nextAttemptAt: Date): Promise<void>;
+
   reservePasswordAttempt(input: {
     id: string;
     now: Date;

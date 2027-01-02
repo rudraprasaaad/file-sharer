@@ -1,6 +1,11 @@
+export interface UploadTarget {
+  readonly key: string;
+  readonly sizeBytes: number;
+}
+
 export interface UploadUrlSigner {
   signUploads(
-    keys: readonly string[],
+    targets: readonly UploadTarget[],
     expiresInSeconds: number,
   ): Promise<string[]>;
 }

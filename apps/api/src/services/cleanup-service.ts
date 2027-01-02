@@ -1,7 +1,10 @@
 import { chunkKeys } from "../domain/chunk-key";
 import { ObjectDeletionError } from "../domain/errors";
 import { Transfer } from "../domain/transfer";
-import { PENDING_TIMEOUT_SECONDS } from "../domain/upload-policy";
+import {
+  PENDING_TIMEOUT_SECONDS,
+  rowDeletableAt,
+} from "../domain/upload-policy";
 import { Clock } from "../interfaces/clock";
 import { Logger } from "../interfaces/logger";
 import { ObjectDeleter } from "../interfaces/object-deleter";
@@ -68,22 +71,21 @@ export class CleanupService {
       );
       if (batch.length === 0) break;
 
-      let deletedInBatch = 0;
+      let settledInBatch = 0;
 
       for (const { transfer, cleanupAttempts } of batch) {
         if (shouldStop()) break;
 
         try {
-          await this.cleanTransfer(transfer);
-          deleted += 1;
-          deletedInBatch += 1;
+          if (await this.cleanTransfer(transfer)) deleted += 1;
+          settledInBatch += 1;
         } catch (error) {
           failed += 1;
           await this.recordFailure(transfer, cleanupAttempts + 1, error);
         }
       }
 
-      if (deletedInBatch === 0) break;
+      if (settledInBatch === 0) break;
 
       if (batch.length < BATCH_SIZE) break;
     }
@@ -137,12 +139,20 @@ export class CleanupService {
     }
   }
 
-  private async cleanTransfer(transfer: Transfer): Promise<void> {
+  private async cleanTransfer(transfer: Transfer): Promise<boolean> {
+    const startedAt = this.clock.now();
+    const deletableAt = rowDeletableAt(transfer);
+
     const keys = transfer.files.flatMap((file) =>
       chunkKeys(file.r2Prefix, file.chunkCount),
     );
 
     if (keys.length > 0) await this.objectDeleter.deleteObjects(keys);
+
+    if (startedAt < deletableAt) {
+      await this.repository.deferCleanup(transfer.id, deletableAt);
+      return false;
+    }
 
     await this.repository.delete(transfer.id);
 
@@ -150,5 +160,6 @@ export class CleanupService {
       transferId: transfer.id,
       objectCount: keys.length,
     });
+    return true;
   }
 }

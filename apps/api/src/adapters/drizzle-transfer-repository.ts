@@ -159,6 +159,13 @@ export class DrizzleTransferRepository implements TransferRepository {
       .where(eq(transfers.id, id));
   }
 
+  async deferCleanup(id: string, nextAttemptAt: Date): Promise<void> {
+    await this.db
+      .update(transfers)
+      .set({ nextCleanupAt: nextAttemptAt })
+      .where(eq(transfers.id, id));
+  }
+
   async reservePasswordAttempt({
     id,
     now,
@@ -202,7 +209,7 @@ export class DrizzleTransferRepository implements TransferRepository {
   async resetPasswordAttempts(id: string): Promise<void> {
     await this.db
       .update(transfers)
-      .set({ passwordAttempts: 0 })
+      .set({ passwordAttempts: 0, passwordLockedUntil: null })
       .where(eq(transfers.id, id));
   }
 

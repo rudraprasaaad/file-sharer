@@ -6,7 +6,10 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { ObjectInspector } from "../interfaces/object-inspector";
-import { UploadUrlSigner } from "../interfaces/upload-url-signer";
+import {
+  UploadTarget,
+  UploadUrlSigner,
+} from "../interfaces/upload-url-signer";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { DownloadUrlSigner } from "../interfaces/download-url-signer";
 import { ObjectDeleter } from "../interfaces/object-deleter";
@@ -45,17 +48,18 @@ export class R2ObjectStorage
   }
 
   async signUploads(
-    keys: readonly string[],
+    targets: readonly UploadTarget[],
     expiresInSeconds: number,
   ): Promise<string[]> {
     return Promise.all(
-      keys.map((key) =>
+      targets.map(({ key, sizeBytes }) =>
         getSignedUrl(
           this.client,
           new PutObjectCommand({
             Bucket: this.bucketName,
             Key: key,
             ContentType: CHUNK_CONTENT_TYPE,
+            ContentLength: sizeBytes,
           }),
           {
             expiresIn: expiresInSeconds,
